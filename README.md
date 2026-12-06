@@ -2,7 +2,7 @@
 
 > **BimbelTrack: Sistem Informasi Penjadwalan & Manajemen Sesi Bimbingan Belajar Siswa**  
 > Proyek Tugas Akhir Mata Kuliah Pengembangan Aplikasi Mobile (PAM) 2026  
-> **NIM:** 20240150263  
+> **NIM:** 20240140263  
 > **Akun GitHub:** [@Andhikaryanstito](https://github.com/Andhikaryanstito)  
 > **API Repository:** [0263_API_bimbeltrack](https://github.com/Andhikaryanstito/0263_API_bimbeltrack)  
 
@@ -61,5 +61,6 @@ Berikut adalah linimasa pengembangan proyek **BimbelTrack** berdasarkan riwayat 
 ### :date: Minggu 2 / Pertemuan 10 (23 November 2026 - 26 November 2026)
 * **Sinkronisasi Dokumentasi & Persiapan Backend** ( `97594ea` ): Penyelarasan spesifikasi basis data **PostgreSQL**, penautan repositori backend `0263_API_bimbeltrack`, serta pembaruan format catatan progress mingguan selama tahap finalisasi dokumen SRS.
 
-### :date: Minggu 3 / Pertemuan 11 (27 November 2026 - 3 Desember 2026)
+### :date: Minggu 3 / Pertemuan 11 (27 November 2026 - 6 Desember 2026)
 * **Penyelarasan Model Data & Konfigurasi Endpoint API** ( `bd9f255` , `1e7fa16` ): Pembaruan `ProfilTentor.kt` (menghapus field rating dan menambahkan `userId` serta `jadwalKetersediaan` agar selaras dengan SRS & ERD), penambahan model `User.kt` (`AuthResponse` JWT), serta pembuatan daftar konstanta endpoint di `ApiEndpoints.kt`.
+* **Sinkronisasi Penuh Model, Endpoint, dan Rute Navigasi dengan SRS v1.0** ( `6447c2c` , `46a9929` , `ccbf83b` ): Penyesuaian model `ProgramBimbel.kt` (`tentorId`), `JadwalSesi.kt` (5 status sesi & metode `Tatap Muka`/`Online`), dan `CatatanEvaluasi.kt` (`nilaiLatihan` nullable untuk `Izin`/`Alpa`), pelengkapan endpoint logout/konfirmasi/laporan PDF di `ApiEndpoints.kt`, serta pemetaan seluruh rute layar Siswa dan Tentor di `Screen.kt`.
