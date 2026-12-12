@@ -20,9 +20,9 @@
 
 | No | Kategori Rubrik | Implementasi pada BimbelTrack | Status |
 |:--:|:---|:---|:---:|
-| 1 | **Authentication** | Login & Register dengan JWT (Access Token & Refresh Token) | :hourglass_flowing_sand: Model & Endpoint Siap |
-| 2 | **Authorization** | 2 Level Peran: **Siswa** & **Tentor** (Role-Based UI) | :white_check_mark: Rute Terstruktur |
-| 3 | **Navigasi & Routing** | Multi-page app murni menggunakan **Navigation Compose** (`Screen.kt`) | :white_check_mark: Kerangka Siap |
+| 1 | **Authentication** | Login, Register, Logout & Refresh Token JWT (Android Keystore) | :white_check_mark: Terintegrasi |
+| 2 | **Authorization** | 2 Level Peran: **Siswa** & **Tentor** (Role-Based UI) | :white_check_mark: Rute & Beranda Terpisah |
+| 3 | **Navigasi & Routing** | Multi-page app murni menggunakan **Navigation Compose** (`Screen.kt` & `BimbelTrackNavHost.kt`) | :white_check_mark: NavHost Aktif |
 | 4 | **State Management** | Arsitektur **MVVM** (Model-View-ViewModel) | :white_check_mark: Struktur Siap |
 | 5 | **Tabel / Entitas Data** | 4 Entitas Relasional PostgreSQL: `ProgramBimbel`, `ProfilTentor`, `JadwalSesi`, `CatatanEvaluasi` + `User` | :white_check_mark: Selaras dengan SRS |
 | 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :hourglass_flowing_sand: Tahap Implementasi |
@@ -64,3 +64,7 @@ Berikut adalah linimasa pengembangan proyek **BimbelTrack** berdasarkan riwayat 
 ### :date: Minggu 3 / Pertemuan 11 (27 November 2026 - 6 Desember 2026)
 * **Penyelarasan Model Data & Konfigurasi Endpoint API** ( `bd9f255` , `1e7fa16` ): Pembaruan `ProfilTentor.kt` (menghapus field rating dan menambahkan `userId` serta `jadwalKetersediaan` agar selaras dengan SRS & ERD), penambahan model `User.kt` (`AuthResponse` JWT), serta pembuatan daftar konstanta endpoint di `ApiEndpoints.kt`.
 * **Sinkronisasi Penuh Model, Endpoint, dan Rute Navigasi dengan SRS v1.0** ( `6447c2c` , `46a9929` , `ccbf83b` ): Penyesuaian model `ProgramBimbel.kt` (`tentorId`), `JadwalSesi.kt` (5 status sesi & metode `Tatap Muka`/`Online`), dan `CatatanEvaluasi.kt` (`nilaiLatihan` nullable untuk `Izin`/`Alpa`), pelengkapan endpoint logout/konfirmasi/laporan PDF di `ApiEndpoints.kt`, serta pemetaan seluruh rute layar Siswa dan Tentor di `Screen.kt`.
+
+### :date: Minggu 4 / Pertemuan 12 (7 Desember 2026 - 13 Desember 2026)
+* **Konfigurasi Dependensi & Lapisan Jaringan JWT** ( `2bea0f2` , `15e2fec` ): Penambahan dependensi Navigation Compose, ViewModel Compose, Retrofit, OkHttp, dan AndroidX Security Crypto (`minSdk = 26` sesuai SRS), implementasi `TokenManager.kt` terenkripsi (Android Keystore), `ApiService.kt`, serta `RetrofitClient.kt` dengan `AuthInterceptor` dan pembaruan otomatis Refresh Token.
+* **Implementasi Autentikasi MVVM & Navigasi Peran** ( `4fe34eb` , `bccb437` , `4a3bc48` ): Pembuatan `AuthRepository.kt` dan `AuthViewModel.kt` (validasi form lokal & StateFlow), layar Jetpack Compose Material 3 `LoginScreen.kt`, `RegisterScreen.kt`, dan `RoleHomeScreen.kt` (Beranda Siswa & Tentor), serta integrasi `BimbelTrackNavHost.kt` pada `MainActivity.kt`.
