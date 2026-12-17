@@ -25,8 +25,8 @@
 | 3 | **Navigasi & Routing** | Multi-page app murni menggunakan **Navigation Compose** (`Screen.kt` & `BimbelTrackNavHost.kt`) | :white_check_mark: NavHost Aktif |
 | 4 | **State Management** | Arsitektur **MVVM** (Model-View-ViewModel) | :white_check_mark: Struktur Siap |
 | 5 | **Tabel / Entitas Data** | 4 Entitas Relasional PostgreSQL: `ProgramBimbel`, `ProfilTentor`, `JadwalSesi`, `CatatanEvaluasi` + `User` | :white_check_mark: Selaras dengan SRS |
-| 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :hourglass_flowing_sand: Tahap Implementasi |
-| 7 | **REST API & Database** | HTTP Client ke backend `0263_API_bimbeltrack` dengan **PostgreSQL** (tanpa Room DB) | :hourglass_flowing_sand: Endpoint Terdefinisi |
+| 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :white_check_mark: Program & Profil Aktif |
+| 7 | **REST API & Database** | HTTP Client ke backend `0263_API_bimbeltrack` dengan **PostgreSQL** (tanpa Room DB) | :white_check_mark: Terhubung Retrofit |
 | 8 | **File Storage** | Simpan dan baca berkas laporan PDF perkembangan belajar & rekap sesi di perangkat | :hourglass_flowing_sand: Terjadwal |
 | 9 | **UI/UX** | Antarmuka murni menggunakan **Jetpack Compose** Material 3 | :hourglass_flowing_sand: Tahap Implementasi |
 
@@ -68,3 +68,7 @@ Berikut adalah linimasa pengembangan proyek **BimbelTrack** berdasarkan riwayat 
 ### :date: Minggu 4 / Pertemuan 12 (7 Desember 2026 - 13 Desember 2026)
 * **Konfigurasi Dependensi & Lapisan Jaringan JWT** ( `2bea0f2` , `15e2fec` ): Penambahan dependensi Navigation Compose, ViewModel Compose, Retrofit, OkHttp, dan AndroidX Security Crypto (`minSdk = 26` sesuai SRS), implementasi `TokenManager.kt` terenkripsi (Android Keystore), `ApiService.kt`, serta `RetrofitClient.kt` dengan `AuthInterceptor` dan pembaruan otomatis Refresh Token.
 * **Implementasi Autentikasi MVVM & Navigasi Peran** ( `4fe34eb` , `bccb437` , `4a3bc48` ): Pembuatan `AuthRepository.kt` dan `AuthViewModel.kt` (validasi form lokal & StateFlow), layar Jetpack Compose Material 3 `LoginScreen.kt`, `RegisterScreen.kt`, dan `RoleHomeScreen.kt` (Beranda Siswa & Tentor), serta integrasi `BimbelTrackNavHost.kt` pada `MainActivity.kt`.
+
+### :date: Minggu 5 / Pertemuan 13 (14 Desember 2026 - 20 Desember 2026)
+* **Sinkronisasi DTO Gson & Modul Profil Tentor** ( `b4bcee8` , `e1e9340` ): Pelengkapan anotasi `@SerializedName` pada model data serta endpoint Profil Tentor, Program, dan Jadwal pada `ApiService.kt`, dilanjutkan pembuatan `ProfilTentorRepository`, `ProfilTentorViewModel`, dan layar `ProfilTentorScreen.kt`.
+* **Implementasi CRUDS Program Bimbel & Integrasi Navigasi** ( `487b750` , `4020e72` , `f1cdda5` ): Pembuatan `ProgramRepository`, `ProgramViewModel`, layar Siswa (`KatalogProgramScreen` dengan pencarian & `DetailProgramScreen`), layar Tentor (`KelolaProgramScreen` dengan dialog konfirmasi hapus & `FormProgramScreen`), serta penghubungan menu beranda ke `BimbelTrackNavHost.kt`.
