@@ -1,17 +1,36 @@
 package com.example.a0263_bimbeltrack.data.model
 
+import com.google.gson.annotations.SerializedName
+
 /**
  * Entitas 3: JadwalSesi
  * Menyimpan data pemesanan jadwal sesi privat 1-on-1 antara Siswa dan program milik Tentor.
- * Tentor pengampu diturunkan melalui programId -> program_bimbel.tentor_id (sesuai SRS v1.0).
  */
 data class JadwalSesi(
     val id: Int = 0,
-    val programId: Int,
-    val siswaId: Int,
-    val tanggal: String,
-    val jamMulai: String,
-    val jamSelesai: String,
-    val metodeBelajar: String,           // "Tatap Muka" atau "Online"
-    val statusSesi: String = "Menunggu"  // "Menunggu", "Terjadwal", "Ditolak", "Dibatalkan", "Selesai"
+    @SerializedName("program_id")
+    val programId: Int = 0,
+    @SerializedName("siswa_id")
+    val siswaId: Int = 0,
+    val tanggal: String = "",
+    @SerializedName("jam_mulai")
+    val jamMulai: String = "",
+    @SerializedName("jam_selesai")
+    val jamSelesai: String = "",
+    @SerializedName("metode_belajar")
+    val metodeBelajar: String = "Online",      // "Tatap Muka" atau "Online"
+    @SerializedName("status_sesi")
+    val statusSesi: String = "Menunggu",       // "Menunggu", "Terjadwal", "Ditolak", "Dibatalkan", "Selesai"
+    @SerializedName("nama_program")
+    val namaProgram: String? = null,
+    @SerializedName("kategori_mapel")
+    val kategoriMapel: String? = null,
+    @SerializedName("jenjang_pendidikan")
+    val jenjangPendidikan: String? = null,
+    @SerializedName("nama_tentor")
+    val namaTentor: String? = null,
+    @SerializedName("nama_siswa")
+    val namaSiswa: String? = null,
+    @SerializedName("is_expired")
+    val isExpired: Boolean = false
 )

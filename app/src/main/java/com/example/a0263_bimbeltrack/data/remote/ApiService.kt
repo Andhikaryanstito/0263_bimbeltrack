@@ -2,18 +2,27 @@ package com.example.a0263_bimbeltrack.data.remote
 
 import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.AuthResponse
+import com.example.a0263_bimbeltrack.data.model.CreateJadwalRequest
+import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import com.example.a0263_bimbeltrack.data.model.LoginRequest
 import com.example.a0263_bimbeltrack.data.model.ProfilTentor
+import com.example.a0263_bimbeltrack.data.model.ProfilTentorRequest
 import com.example.a0263_bimbeltrack.data.model.ProgramBimbel
+import com.example.a0263_bimbeltrack.data.model.ProgramRequest
 import com.example.a0263_bimbeltrack.data.model.RefreshTokenData
 import com.example.a0263_bimbeltrack.data.model.RefreshTokenRequest
 import com.example.a0263_bimbeltrack.data.model.RegisterRequest
+import com.example.a0263_bimbeltrack.data.model.RescheduleJadwalRequest
+import com.example.a0263_bimbeltrack.data.model.UpdateStatusJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.User
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
@@ -21,6 +30,7 @@ import retrofit2.http.Query
  */
 interface ApiService {
 
+    // --- Autentikasi JWT ---
     @POST(ApiEndpoints.REGISTER)
     suspend fun register(@Body request: RegisterRequest): Response<ApiResponse<User>>
 
@@ -33,12 +43,54 @@ interface ApiService {
     @POST(ApiEndpoints.LOGOUT)
     suspend fun logout(): Response<ApiResponse<Unit>>
 
+    // --- Profil Tentor ---
     @GET(ApiEndpoints.PROFIL_TENTOR)
-    suspend fun getProfilTentor(): Response<ApiResponse<ProfilTentor>>
+    suspend fun getProfilTentor(): Response<ApiResponse<ProfilTentor?>>
 
+    @PUT(ApiEndpoints.PROFIL_TENTOR)
+    suspend fun upsertProfilTentor(@Body request: ProfilTentorRequest): Response<ApiResponse<ProfilTentor>>
+
+    // --- Program Bimbel (CRUDS) ---
     @GET(ApiEndpoints.PROGRAMS)
     suspend fun getPrograms(
         @Query("q") query: String? = null,
         @Query("mine") mine: Boolean? = null
     ): Response<ApiResponse<List<ProgramBimbel>>>
+
+    @GET("${ApiEndpoints.PROGRAMS}/{id}")
+    suspend fun getProgramById(@Path("id") id: Int): Response<ApiResponse<ProgramBimbel>>
+
+    @POST(ApiEndpoints.PROGRAMS)
+    suspend fun createProgram(@Body request: ProgramRequest): Response<ApiResponse<ProgramBimbel>>
+
+    @PUT("${ApiEndpoints.PROGRAMS}/{id}")
+    suspend fun updateProgram(
+        @Path("id") id: Int,
+        @Body request: ProgramRequest
+    ): Response<ApiResponse<ProgramBimbel>>
+
+    @DELETE("${ApiEndpoints.PROGRAMS}/{id}")
+    suspend fun deleteProgram(@Path("id") id: Int): Response<ApiResponse<Unit>>
+
+    // --- Jadwal Sesi ---
+    @GET(ApiEndpoints.JADWAL_SESI)
+    suspend fun getJadwal(@Query("q") query: String? = null): Response<ApiResponse<List<JadwalSesi>>>
+
+    @POST(ApiEndpoints.JADWAL_SESI)
+    suspend fun createJadwal(@Body request: CreateJadwalRequest): Response<ApiResponse<JadwalSesi>>
+
+    @PUT("${ApiEndpoints.JADWAL_SESI}/{id}")
+    suspend fun rescheduleJadwal(
+        @Path("id") id: Int,
+        @Body request: RescheduleJadwalRequest
+    ): Response<ApiResponse<JadwalSesi>>
+
+    @PUT(ApiEndpoints.JADWAL_STATUS)
+    suspend fun updateStatusJadwal(
+        @Path("id") id: Int,
+        @Body request: UpdateStatusJadwalRequest
+    ): Response<ApiResponse<JadwalSesi>>
+
+    @PUT(ApiEndpoints.JADWAL_BATAL)
+    suspend fun batalJadwal(@Path("id") id: Int): Response<ApiResponse<JadwalSesi>>
 }

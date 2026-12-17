@@ -3,7 +3,7 @@ package com.example.a0263_bimbeltrack.data.model
 import com.google.gson.annotations.SerializedName
 
 /**
- * Pembungkus respons JSON standar dari backend REST API 0263_API_bimbeltrack.
+ * Pembungkus respons JSON standar dan DTO permintaan ke backend REST API 0263_API_bimbeltrack.
  */
 data class ApiResponse<T>(
     val status: String,
@@ -30,4 +30,55 @@ data class RefreshTokenRequest(
 
 data class RefreshTokenData(
     val accessToken: String
+)
+
+data class ProfilTentorRequest(
+    @SerializedName("gelar_akademik")
+    val gelarAkademik: String,
+    @SerializedName("keahlian_mapel")
+    val keahlianMapel: String,
+    @SerializedName("jadwal_ketersediaan")
+    val jadwalKetersediaan: String,
+    @SerializedName("kontak_telepon")
+    val kontakTelepon: String
+)
+
+data class ProgramRequest(
+    @SerializedName("nama_program")
+    val namaProgram: String,
+    @SerializedName("kategori_mapel")
+    val kategoriMapel: String,
+    @SerializedName("jenjang_pendidikan")
+    val jenjangPendidikan: String,
+    val deskripsi: String?,
+    @SerializedName("jumlah_sesi")
+    val jumlahSesi: Int,
+    val biaya: Double
+)
+
+data class CreateJadwalRequest(
+    @SerializedName("program_id")
+    val programId: Int,
+    val tanggal: String,
+    @SerializedName("jam_mulai")
+    val jamMulai: String,
+    @SerializedName("jam_selesai")
+    val jamSelesai: String,
+    @SerializedName("metode_belajar")
+    val metodeBelajar: String
+)
+
+data class RescheduleJadwalRequest(
+    val tanggal: String,
+    @SerializedName("jam_mulai")
+    val jamMulai: String,
+    @SerializedName("jam_selesai")
+    val jamSelesai: String,
+    @SerializedName("metode_belajar")
+    val metodeBelajar: String
+)
+
+data class UpdateStatusJadwalRequest(
+    @SerializedName("status_sesi")
+    val statusSesi: String
 )
