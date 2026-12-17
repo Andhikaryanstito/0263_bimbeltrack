@@ -1,5 +1,6 @@
 package com.example.a0263_bimbeltrack.ui.screens.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,30 +19,69 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+data class HomeMenuItem(
+    val title: String,
+    val subtitle: String,
+    val onClick: (() -> Unit)? = null
+)
+
 /**
- * Beranda awal terpisah per peran (Menu Siswa & Menu Tentor) sesuai SRS REQ-4 & Bab 4.1.
+ * Beranda terpisah per peran (Menu Siswa & Menu Tentor) sesuai SRS REQ-4 & Bab 4.1.
  */
 @Composable
 fun RoleHomeScreen(
     role: String,
     userName: String,
+    onOpenKatalogProgram: () -> Unit = {},
+    onOpenProfilTentor: () -> Unit = {},
+    onOpenKelolaProgram: () -> Unit = {},
     onLogoutClick: () -> Unit
 ) {
     val isTentor = role == "tentor"
     val menuItems = if (isTentor) {
         listOf(
-            "Profil & Jadwal Ketersediaan Tentor",
-            "Kelola Program Bimbingan (CRUDS)",
-            "Daftar Jadwal Masuk & Konfirmasi",
-            "Riwayat Presensi & Evaluasi Belajar",
-            "Unduh Laporan Rekapitulasi Mengajar (PDF)"
+            HomeMenuItem(
+                title = "Profil & Jadwal Ketersediaan Tentor",
+                subtitle = "Atur gelar, keahlian mapel, panduan jadwal, dan kontak",
+                onClick = onOpenProfilTentor
+            ),
+            HomeMenuItem(
+                title = "Kelola Program Bimbingan (CRUDS)",
+                subtitle = "Tambah, ubah, dan hapus katalog program milik Anda",
+                onClick = onOpenKelolaProgram
+            ),
+            HomeMenuItem(
+                title = "Daftar Jadwal Masuk & Konfirmasi",
+                subtitle = "Tahap berikutnya: setujui, tolak, dan batalkan sesi"
+            ),
+            HomeMenuItem(
+                title = "Riwayat Presensi & Evaluasi Belajar",
+                subtitle = "Tahap berikutnya: catat dan perbarui evaluasi sesi selesai"
+            ),
+            HomeMenuItem(
+                title = "Unduh Laporan Rekapitulasi Mengajar (PDF)",
+                subtitle = "Tahap berikutnya: ekspor rekap sesi ke penyimpanan lokal"
+            )
         )
     } else {
         listOf(
-            "Katalog & Pencarian Program Bimbingan",
-            "Daftar Jadwal Sesi & Reschedule",
-            "Riwayat Presensi & Evaluasi (Baca-Saja)",
-            "Unduh Laporan Perkembangan Belajar (PDF)"
+            HomeMenuItem(
+                title = "Katalog & Pencarian Program Bimbingan",
+                subtitle = "Cari program, lihat detail layanan dan profil Tentor",
+                onClick = onOpenKatalogProgram
+            ),
+            HomeMenuItem(
+                title = "Daftar Jadwal Sesi & Reschedule",
+                subtitle = "Tahap berikutnya: pantau 5 status jadwal, ubah, dan batalkan"
+            ),
+            HomeMenuItem(
+                title = "Riwayat Presensi & Evaluasi (Baca-Saja)",
+                subtitle = "Tahap berikutnya: lihat dan cari nilai latihan Anda"
+            ),
+            HomeMenuItem(
+                title = "Unduh Laporan Perkembangan Belajar (PDF)",
+                subtitle = "Tahap berikutnya: ekspor laporan belajar ke penyimpanan lokal"
+            )
         )
     }
 
@@ -66,19 +106,33 @@ fun RoleHomeScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            menuItems.forEach { label ->
+            menuItems.forEach { item ->
+                val isInteractive = item.onClick != null
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (isInteractive) Modifier.clickable { item.onClick?.invoke() } else Modifier),
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        containerColor = if (isInteractive) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        }
                     )
                 ) {
-                    Text(
-                        text = label,
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium
-                    )
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = item.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 

@@ -8,9 +8,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0263_bimbeltrack.data.local.TokenManager
 import com.example.a0263_bimbeltrack.data.remote.RetrofitClient
 import com.example.a0263_bimbeltrack.data.repository.AuthRepository
+import com.example.a0263_bimbeltrack.data.repository.ProfilTentorRepository
+import com.example.a0263_bimbeltrack.data.repository.ProgramRepository
 import com.example.a0263_bimbeltrack.ui.navigation.BimbelTrackNavHost
 import com.example.a0263_bimbeltrack.ui.theme._0263_bimbeltrackTheme
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,13 +24,25 @@ class MainActivity : ComponentActivity() {
         val tokenManager = TokenManager(applicationContext)
         val apiService = RetrofitClient.create(tokenManager)
         val authRepository = AuthRepository(apiService, tokenManager)
+        val profilTentorRepository = ProfilTentorRepository(apiService)
+        val programRepository = ProgramRepository(apiService)
 
         setContent {
             _0263_bimbeltrackTheme {
                 val authViewModel: AuthViewModel = viewModel(
                     factory = AuthViewModel.Factory(authRepository)
                 )
-                BimbelTrackNavHost(authViewModel = authViewModel)
+                val profilTentorViewModel: ProfilTentorViewModel = viewModel(
+                    factory = ProfilTentorViewModel.Factory(profilTentorRepository)
+                )
+                val programViewModel: ProgramViewModel = viewModel(
+                    factory = ProgramViewModel.Factory(programRepository)
+                )
+                BimbelTrackNavHost(
+                    authViewModel = authViewModel,
+                    profilTentorViewModel = profilTentorViewModel,
+                    programViewModel = programViewModel
+                )
             }
         }
     }
