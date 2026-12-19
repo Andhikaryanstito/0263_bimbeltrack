@@ -33,6 +33,7 @@ fun RoleHomeScreen(
     role: String,
     userName: String,
     onOpenKatalogProgram: () -> Unit = {},
+    onOpenDaftarJadwalSiswa: () -> Unit = {},
     onOpenProfilTentor: () -> Unit = {},
     onOpenKelolaProgram: () -> Unit = {},
     onLogoutClick: () -> Unit
@@ -72,7 +73,8 @@ fun RoleHomeScreen(
             ),
             HomeMenuItem(
                 title = "Daftar Jadwal Sesi & Reschedule",
-                subtitle = "Tahap berikutnya: pantau 5 status jadwal, ubah, dan batalkan"
+                subtitle = "Pantau 5 status jadwal, ubah waktu (reschedule), dan batalkan sesi",
+                onClick = onOpenDaftarJadwalSiswa
             ),
             HomeMenuItem(
                 title = "Riwayat Presensi & Evaluasi (Baca-Saja)",

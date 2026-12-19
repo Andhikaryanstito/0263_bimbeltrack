@@ -8,11 +8,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0263_bimbeltrack.data.local.TokenManager
 import com.example.a0263_bimbeltrack.data.remote.RetrofitClient
 import com.example.a0263_bimbeltrack.data.repository.AuthRepository
+import com.example.a0263_bimbeltrack.data.repository.JadwalRepository
 import com.example.a0263_bimbeltrack.data.repository.ProfilTentorRepository
 import com.example.a0263_bimbeltrack.data.repository.ProgramRepository
 import com.example.a0263_bimbeltrack.ui.navigation.BimbelTrackNavHost
 import com.example.a0263_bimbeltrack.ui.theme._0263_bimbeltrackTheme
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
 
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
         val authRepository = AuthRepository(apiService, tokenManager)
         val profilTentorRepository = ProfilTentorRepository(apiService)
         val programRepository = ProgramRepository(apiService)
+        val jadwalRepository = JadwalRepository(apiService)
 
         setContent {
             _0263_bimbeltrackTheme {
@@ -38,10 +41,14 @@ class MainActivity : ComponentActivity() {
                 val programViewModel: ProgramViewModel = viewModel(
                     factory = ProgramViewModel.Factory(programRepository)
                 )
+                val jadwalViewModel: JadwalViewModel = viewModel(
+                    factory = JadwalViewModel.Factory(jadwalRepository)
+                )
                 BimbelTrackNavHost(
                     authViewModel = authViewModel,
                     profilTentorViewModel = profilTentorViewModel,
-                    programViewModel = programViewModel
+                    programViewModel = programViewModel,
+                    jadwalViewModel = jadwalViewModel
                 )
             }
         }

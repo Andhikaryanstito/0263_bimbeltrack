@@ -13,12 +13,16 @@ import androidx.navigation.navArgument
 import com.example.a0263_bimbeltrack.ui.screens.auth.LoginScreen
 import com.example.a0263_bimbeltrack.ui.screens.auth.RegisterScreen
 import com.example.a0263_bimbeltrack.ui.screens.home.RoleHomeScreen
+import com.example.a0263_bimbeltrack.ui.screens.siswa.DaftarJadwalSiswaScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.DetailProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.KatalogProgramScreen
+import com.example.a0263_bimbeltrack.ui.screens.siswa.PesanJadwalScreen
+import com.example.a0263_bimbeltrack.ui.screens.siswa.RescheduleJadwalScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.FormProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.KelolaProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.ProfilTentorScreen
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
 
@@ -29,12 +33,14 @@ import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
 fun BimbelTrackNavHost(
     authViewModel: AuthViewModel,
     profilTentorViewModel: ProfilTentorViewModel,
-    programViewModel: ProgramViewModel
+    programViewModel: ProgramViewModel,
+    jadwalViewModel: JadwalViewModel
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
     val profilState by profilTentorViewModel.uiState.collectAsState()
     val programState by programViewModel.uiState.collectAsState()
+    val jadwalState by jadwalViewModel.uiState.collectAsState()
 
     val startDestination = remember {
         when (authState.loggedInRole) {
@@ -109,6 +115,10 @@ fun BimbelTrackNavHost(
                     programViewModel.clearStatus()
                     navController.navigate(Screen.KatalogProgram.route)
                 },
+                onOpenDaftarJadwalSiswa = {
+                    jadwalViewModel.clearStatus()
+                    navController.navigate(Screen.DaftarJadwalSiswa.route)
+                },
                 onLogoutClick = {
                     authViewModel.logout {
                         navController.navigate(Screen.Login.route) {
@@ -139,7 +149,79 @@ fun BimbelTrackNavHost(
                 programId = programId,
                 uiState = programState,
                 onLoadDetail = { id -> programViewModel.loadProgramDetail(id) },
+                onPesanSesiClick = { id ->
+                    jadwalViewModel.clearStatus()
+                    navController.navigate(Screen.BookingSesi.createRoute(id))
+                },
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = Screen.BookingSesi.route,
+            arguments = listOf(navArgument("programId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val programId = backStackEntry.arguments?.getInt("programId") ?: 0
+            val programName = programState.selectedProgram
+                ?.takeIf { it.id == programId }
+                ?.namaProgram
+            PesanJadwalScreen(
+                programId = programId,
+                programName = programName,
+                uiState = jadwalState,
+                onSubmitPesan = { id, tanggal, jamMulai, jamSelesai, metode ->
+                    jadwalViewModel.pesanJadwal(id, tanggal, jamMulai, jamSelesai, metode)
+                },
+                onBookingSuccess = {
+                    jadwalViewModel.clearStatus()
+                    navController.navigate(Screen.DaftarJadwalSiswa.route) {
+                        popUpTo(Screen.HomeSiswa.route) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onBackClick = {
+                    jadwalViewModel.clearStatus()
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(Screen.DaftarJadwalSiswa.route) {
+            DaftarJadwalSiswaScreen(
+                uiState = jadwalState,
+                onLoadJadwal = { jadwalViewModel.loadJadwal() },
+                onRescheduleClick = { jadwalId ->
+                    jadwalViewModel.clearStatus()
+                    navController.navigate(Screen.RescheduleJadwal.createRoute(jadwalId))
+                },
+                onBatalConfirm = { jadwalId ->
+                    jadwalViewModel.batalJadwal(jadwalId)
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = Screen.RescheduleJadwal.route,
+            arguments = listOf(navArgument("jadwalId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val jadwalId = backStackEntry.arguments?.getInt("jadwalId") ?: 0
+            val initialJadwal = jadwalViewModel.findJadwalById(jadwalId)
+            RescheduleJadwalScreen(
+                jadwalId = jadwalId,
+                initialJadwal = initialJadwal,
+                uiState = jadwalState,
+                onSubmitReschedule = { id, tanggal, jamMulai, jamSelesai, metode ->
+                    jadwalViewModel.rescheduleJadwal(id, tanggal, jamMulai, jamSelesai, metode)
+                },
+                onRescheduleSuccess = {
+                    jadwalViewModel.clearStatus()
+                    navController.popBackStack()
+                },
+                onBackClick = {
+                    jadwalViewModel.clearStatus()
+                    navController.popBackStack()
+                }
             )
         }
 
