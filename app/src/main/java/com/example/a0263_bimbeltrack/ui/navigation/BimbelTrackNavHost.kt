@@ -16,6 +16,7 @@ import com.example.a0263_bimbeltrack.ui.screens.home.RoleHomeScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.DaftarJadwalSiswaScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.DetailProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.KatalogProgramScreen
+import com.example.a0263_bimbeltrack.ui.screens.siswa.LaporanPdfSiswaScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.PesanJadwalScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.RescheduleJadwalScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.RiwayatEvaluasiSiswaScreen
@@ -23,11 +24,13 @@ import com.example.a0263_bimbeltrack.ui.screens.tentor.DaftarJadwalTentorScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.FormEvaluasiScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.FormProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.KelolaProgramScreen
+import com.example.a0263_bimbeltrack.ui.screens.tentor.LaporanPdfTentorScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.ProfilTentorScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.RiwayatEvaluasiTentorScreen
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.EvaluasiViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.LaporanViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
 
@@ -40,7 +43,8 @@ fun BimbelTrackNavHost(
     profilTentorViewModel: ProfilTentorViewModel,
     programViewModel: ProgramViewModel,
     jadwalViewModel: JadwalViewModel,
-    evaluasiViewModel: EvaluasiViewModel
+    evaluasiViewModel: EvaluasiViewModel,
+    laporanViewModel: LaporanViewModel
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
@@ -48,6 +52,7 @@ fun BimbelTrackNavHost(
     val programState by programViewModel.uiState.collectAsState()
     val jadwalState by jadwalViewModel.uiState.collectAsState()
     val evaluasiState by evaluasiViewModel.uiState.collectAsState()
+    val laporanState by laporanViewModel.uiState.collectAsState()
 
     val startDestination = remember {
         when (authState.loggedInRole) {
@@ -129,6 +134,10 @@ fun BimbelTrackNavHost(
                 onOpenRiwayatEvaluasiSiswa = {
                     evaluasiViewModel.clearStatus()
                     navController.navigate(Screen.RaporSiswa.route)
+                },
+                onOpenLaporanPdfSiswa = {
+                    laporanViewModel.clearMessages()
+                    navController.navigate(Screen.LaporanPdfSiswa.route)
                 },
                 onLogoutClick = {
                     authViewModel.logout {
@@ -248,6 +257,20 @@ fun BimbelTrackNavHost(
             )
         }
 
+        // Layar Siswa untuk mengunduh dan membuka Laporan Perkembangan Belajar PDF
+        composable(Screen.LaporanPdfSiswa.route) {
+            LaporanPdfSiswaScreen(
+                uiState = laporanState,
+                onLoadPreview = { laporanViewModel.loadPreviewSiswa() },
+                onDownloadPdf = { laporanViewModel.downloadPdfSiswa() },
+                onOpenPdf = { uri -> laporanViewModel.openSavedPdf(uri) },
+                onBackClick = {
+                    laporanViewModel.clearMessages()
+                    navController.popBackStack()
+                }
+            )
+        }
+
         // --- Alur Peran Tentor ---
         composable(Screen.HomeTentor.route) {
             RoleHomeScreen(
@@ -267,6 +290,10 @@ fun BimbelTrackNavHost(
                 onOpenRiwayatEvaluasiTentor = {
                     evaluasiViewModel.clearStatus()
                     navController.navigate(Screen.RekapTentor.route)
+                },
+                onOpenLaporanPdfTentor = {
+                    laporanViewModel.clearMessages()
+                    navController.navigate(Screen.LaporanPdfTentor.route)
                 },
                 onLogoutClick = {
                     authViewModel.logout {
@@ -322,6 +349,20 @@ fun BimbelTrackNavHost(
                 },
                 onBackClick = {
                     evaluasiViewModel.clearStatus()
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Layar Tentor untuk mengunduh dan membuka Laporan Rekapitulasi Mengajar PDF
+        composable(Screen.LaporanPdfTentor.route) {
+            LaporanPdfTentorScreen(
+                uiState = laporanState,
+                onLoadPreview = { laporanViewModel.loadPreviewTentor() },
+                onDownloadPdf = { laporanViewModel.downloadPdfTentor() },
+                onOpenPdf = { uri -> laporanViewModel.openSavedPdf(uri) },
+                onBackClick = {
+                    laporanViewModel.clearMessages()
                     navController.popBackStack()
                 }
             )
