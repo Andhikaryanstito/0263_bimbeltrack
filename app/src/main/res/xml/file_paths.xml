@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Folder penyimpanan dokumen PDF lokal pada penyimpanan privat eksternal aplikasi -->
+    <external-files-path
+        name="bimbeltrack_documents"
+        path="Documents/" />
+    <files-path
+        name="internal_documents"
+        path="documents/" />
+</paths>
