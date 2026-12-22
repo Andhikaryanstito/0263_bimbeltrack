@@ -6,6 +6,8 @@ import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
 import com.example.a0263_bimbeltrack.data.model.CreateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.model.CreateJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
+import com.example.a0263_bimbeltrack.data.model.LaporanSiswaData
+import com.example.a0263_bimbeltrack.data.model.LaporanTentorData
 import com.example.a0263_bimbeltrack.data.model.LoginRequest
 import com.example.a0263_bimbeltrack.data.model.ProfilTentor
 import com.example.a0263_bimbeltrack.data.model.ProfilTentorRequest
@@ -109,4 +111,11 @@ interface ApiService {
         @Path("id") id: Int,
         @Body request: UpdateEvaluasiRequest
     ): Response<ApiResponse<CatatanEvaluasi>>
+
+    // --- Laporan PDF (Siswa & Tentor) ---
+    @GET(ApiEndpoints.LAPORAN_SISWA)
+    suspend fun getLaporanSiswa(): Response<ApiResponse<LaporanSiswaData>>
+
+    @GET(ApiEndpoints.LAPORAN_TENTOR)
+    suspend fun getLaporanTentor(): Response<ApiResponse<LaporanTentorData>>
 }
