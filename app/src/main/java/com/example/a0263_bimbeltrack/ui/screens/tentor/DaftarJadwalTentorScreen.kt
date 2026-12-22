@@ -56,6 +56,7 @@ fun DaftarJadwalTentorScreen(
     onLoadJadwal: (String) -> Unit,
     onKonfirmasiStatus: (jadwalId: Int, statusBaru: String) -> Unit,
     onBatalkanSesi: (jadwalId: Int) -> Unit,
+    onCatatEvaluasiClick: (jadwalId: Int) -> Unit,
     onBackClick: () -> Unit
 ) {
     var searchQuery by rememberSaveable { mutableStateOf(uiState.searchQuery) }
@@ -221,13 +222,20 @@ fun DaftarJadwalTentorScreen(
                                     }
                                 }
 
-                                // Tombol Batalkan untuk sesi yang sudah Terjadwal sebelum dimulai
+                                // Tombol Catat Evaluasi & Batalkan untuk sesi Terjadwal
                                 if (canCancel) {
                                     Spacer(modifier = Modifier.height(10.dp))
-                                    TextButton(onClick = {
-                                        selectedAction = jadwal to TentorJadwalAction.BATALKAN
-                                    }) {
-                                        Text("Batalkan Sesi", color = MaterialTheme.colorScheme.error)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(onClick = {
+                                            onCatatEvaluasiClick(jadwal.id)
+                                        }) {
+                                            Text("Catat Evaluasi")
+                                        }
+                                        TextButton(onClick = {
+                                            selectedAction = jadwal to TentorJadwalAction.BATALKAN
+                                        }) {
+                                            Text("Batalkan Sesi", color = MaterialTheme.colorScheme.error)
+                                        }
                                     }
                                 }
                             }
