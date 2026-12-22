@@ -1,5 +1,6 @@
 package com.example.a0263_bimbeltrack.ui.screens.tentor
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,19 +9,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +49,7 @@ import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.components.StatusKehadiranBadge
 import com.example.a0263_bimbeltrack.ui.viewmodel.EvaluasiUiState
 
-// Layar Tentor untuk melihat, mencari, dan memperbarui riwayat evaluasi pada sesi yang diampunya
+// Layar Riwayat Evaluasi Tentor dengan kartu putih lembut, pencarian Siswa, dan tombol perbarui
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RiwayatEvaluasiTentorScreen(
@@ -49,25 +60,26 @@ fun RiwayatEvaluasiTentorScreen(
 ) {
     var searchQuery by rememberSaveable { mutableStateOf(uiState.searchQuery) }
 
-    // Ambil daftar evaluasi sesi yang diampu Tentor saat layar dibuka
     LaunchedEffect(Unit) {
         onLoadEvaluasi(searchQuery)
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Riwayat Evaluasi Mengajar") },
+                title = { Text("Riwayat Evaluasi Mengajar", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
-                    TextButton(onClick = onBackClick) {
-                        Text("Kembali")
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali")
                     }
                 },
                 actions = {
-                    TextButton(onClick = { onLoadEvaluasi(searchQuery) }) {
-                        Text("Muat Ulang")
+                    IconButton(onClick = { onLoadEvaluasi(searchQuery) }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Muat Ulang")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { innerPadding ->
@@ -76,9 +88,8 @@ fun RiwayatEvaluasiTentorScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Kolom pencarian evaluasi berdasarkan program, nama Siswa, atau catatan
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -87,11 +98,17 @@ fun RiwayatEvaluasiTentorScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    label = { Text("Cari nama Siswa atau program") },
+                    placeholder = { Text("Cari nama Siswa atau program...") },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
                 )
-                Button(onClick = { onLoadEvaluasi(searchQuery) }) {
+                Button(
+                    onClick = { onLoadEvaluasi(searchQuery) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.height(54.dp)
+                ) {
                     Text("Cari")
                 }
             }
@@ -103,7 +120,6 @@ fun RiwayatEvaluasiTentorScreen(
                 MessageBanner(message = uiState.errorMessage, type = BannerType.ERROR)
             }
 
-            // Tampilkan loading, kondisi kosong, atau daftar evaluasi dengan tombol Ubah
             if (uiState.isLoading) {
                 LoadingView(message = "Memuat riwayat evaluasi mengajar...")
             } else if (uiState.evaluasiList.isEmpty()) {
@@ -111,18 +127,23 @@ fun RiwayatEvaluasiTentorScreen(
                     message = "Belum ada riwayat evaluasi. Catat evaluasi melalui menu Daftar Jadwal Masuk pada sesi Terjadwal yang telah selesai."
                 )
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(uiState.evaluasiList, key = { it.id }) { item ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = item.namaProgram ?: "Sesi #${item.jadwalSesiId}",
@@ -130,36 +151,41 @@ fun RiwayatEvaluasiTentorScreen(
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     StatusKehadiranBadge(statusKehadiran = item.statusKehadiran)
                                 }
 
-                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Siswa: ${item.namaSiswa ?: "-"}",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                Text(
-                                    text = "Sesi: ${item.tanggalSesi ?: item.tanggalEvaluasi} • ${item.jamMulai ?: "-"} - ${item.jamSelesai ?: "-"}",
+                                    text = "Siswa: ${item.namaSiswa ?: "-"} • ${item.tanggalSesi ?: item.tanggalEvaluasi} (${item.jamMulai ?: "-"}-${item.jamSelesai ?: "-"})",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                ) {
+                                    Text(
+                                        text = "Nilai Latihan: ${item.nilaiLatihan?.toString() ?: "-"}",
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
                                 Text(
-                                    text = "Nilai Latihan: ${item.nilaiLatihan?.toString() ?: "-"}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = "Catatan: ${item.catatanEvaluasi ?: "-"}",
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = "Catatan: ${item.catatanEvaluasi?.ifBlank { "-" } ?: "-"}",
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
 
-                                Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 OutlinedButton(
-                                    onClick = { onEditEvaluasiClick(item.jadwalSesiId, item.id) }
+                                    onClick = { onEditEvaluasiClick(item.jadwalSesiId, item.id) },
+                                    shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Perbarui Evaluasi")
+                                    Icon(Icons.Rounded.Edit, contentDescription = null)
+                                    Text("  Perbarui Evaluasi")
                                 }
                             }
                         }
