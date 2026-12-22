@@ -82,3 +82,25 @@ data class UpdateStatusJadwalRequest(
     @SerializedName("status_sesi")
     val statusSesi: String
 )
+
+// DTO permintaan untuk mencatat presensi dan evaluasi pertama kali oleh Tentor
+data class CreateEvaluasiRequest(
+    @SerializedName("jadwal_sesi_id")
+    val jadwalSesiId: Int,
+    @SerializedName("status_kehadiran")
+    val statusKehadiran: String,
+    @SerializedName("nilai_latihan")
+    val nilaiLatihan: Int?,
+    @SerializedName("catatan_evaluasi")
+    val catatanEvaluasi: String?
+)
+
+// DTO permintaan untuk memperbarui data evaluasi pada sesi yang sudah Selesai
+data class UpdateEvaluasiRequest(
+    @SerializedName("status_kehadiran")
+    val statusKehadiran: String,
+    @SerializedName("nilai_latihan")
+    val nilaiLatihan: Int?,
+    @SerializedName("catatan_evaluasi")
+    val catatanEvaluasi: String?
+)

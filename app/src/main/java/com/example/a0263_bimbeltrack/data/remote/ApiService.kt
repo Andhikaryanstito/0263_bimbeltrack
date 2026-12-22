@@ -2,6 +2,8 @@ package com.example.a0263_bimbeltrack.data.remote
 
 import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.AuthResponse
+import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
+import com.example.a0263_bimbeltrack.data.model.CreateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.model.CreateJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import com.example.a0263_bimbeltrack.data.model.LoginRequest
@@ -13,6 +15,7 @@ import com.example.a0263_bimbeltrack.data.model.RefreshTokenData
 import com.example.a0263_bimbeltrack.data.model.RefreshTokenRequest
 import com.example.a0263_bimbeltrack.data.model.RegisterRequest
 import com.example.a0263_bimbeltrack.data.model.RescheduleJadwalRequest
+import com.example.a0263_bimbeltrack.data.model.UpdateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.model.UpdateStatusJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.User
 import retrofit2.Call
@@ -93,4 +96,17 @@ interface ApiService {
 
     @PUT(ApiEndpoints.JADWAL_BATAL)
     suspend fun batalJadwal(@Path("id") id: Int): Response<ApiResponse<JadwalSesi>>
+
+    // --- Presensi & Evaluasi Hasil Belajar ---
+    @GET(ApiEndpoints.CATATAN_EVALUASI)
+    suspend fun getEvaluasi(@Query("q") query: String? = null): Response<ApiResponse<List<CatatanEvaluasi>>>
+
+    @POST(ApiEndpoints.CATATAN_EVALUASI)
+    suspend fun createEvaluasi(@Body request: CreateEvaluasiRequest): Response<ApiResponse<CatatanEvaluasi>>
+
+    @PUT("${ApiEndpoints.CATATAN_EVALUASI}/{id}")
+    suspend fun updateEvaluasi(
+        @Path("id") id: Int,
+        @Body request: UpdateEvaluasiRequest
+    ): Response<ApiResponse<CatatanEvaluasi>>
 }
