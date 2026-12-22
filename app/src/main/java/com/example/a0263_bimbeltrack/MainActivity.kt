@@ -8,12 +8,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.a0263_bimbeltrack.data.local.TokenManager
 import com.example.a0263_bimbeltrack.data.remote.RetrofitClient
 import com.example.a0263_bimbeltrack.data.repository.AuthRepository
+import com.example.a0263_bimbeltrack.data.repository.EvaluasiRepository
 import com.example.a0263_bimbeltrack.data.repository.JadwalRepository
 import com.example.a0263_bimbeltrack.data.repository.ProfilTentorRepository
 import com.example.a0263_bimbeltrack.data.repository.ProgramRepository
 import com.example.a0263_bimbeltrack.ui.navigation.BimbelTrackNavHost
 import com.example.a0263_bimbeltrack.ui.theme._0263_bimbeltrackTheme
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.EvaluasiViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
@@ -29,6 +31,7 @@ class MainActivity : ComponentActivity() {
         val profilTentorRepository = ProfilTentorRepository(apiService)
         val programRepository = ProgramRepository(apiService)
         val jadwalRepository = JadwalRepository(apiService)
+        val evaluasiRepository = EvaluasiRepository(apiService)
 
         setContent {
             _0263_bimbeltrackTheme {
@@ -44,11 +47,15 @@ class MainActivity : ComponentActivity() {
                 val jadwalViewModel: JadwalViewModel = viewModel(
                     factory = JadwalViewModel.Factory(jadwalRepository)
                 )
+                val evaluasiViewModel: EvaluasiViewModel = viewModel(
+                    factory = EvaluasiViewModel.Factory(evaluasiRepository)
+                )
                 BimbelTrackNavHost(
                     authViewModel = authViewModel,
                     profilTentorViewModel = profilTentorViewModel,
                     programViewModel = programViewModel,
-                    jadwalViewModel = jadwalViewModel
+                    jadwalViewModel = jadwalViewModel,
+                    evaluasiViewModel = evaluasiViewModel
                 )
             }
         }

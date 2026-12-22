@@ -18,11 +18,15 @@ import com.example.a0263_bimbeltrack.ui.screens.siswa.DetailProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.KatalogProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.PesanJadwalScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.RescheduleJadwalScreen
+import com.example.a0263_bimbeltrack.ui.screens.siswa.RiwayatEvaluasiSiswaScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.DaftarJadwalTentorScreen
+import com.example.a0263_bimbeltrack.ui.screens.tentor.FormEvaluasiScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.FormProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.KelolaProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.ProfilTentorScreen
+import com.example.a0263_bimbeltrack.ui.screens.tentor.RiwayatEvaluasiTentorScreen
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
+import com.example.a0263_bimbeltrack.ui.viewmodel.EvaluasiViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
@@ -35,13 +39,15 @@ fun BimbelTrackNavHost(
     authViewModel: AuthViewModel,
     profilTentorViewModel: ProfilTentorViewModel,
     programViewModel: ProgramViewModel,
-    jadwalViewModel: JadwalViewModel
+    jadwalViewModel: JadwalViewModel,
+    evaluasiViewModel: EvaluasiViewModel
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
     val profilState by profilTentorViewModel.uiState.collectAsState()
     val programState by programViewModel.uiState.collectAsState()
     val jadwalState by jadwalViewModel.uiState.collectAsState()
+    val evaluasiState by evaluasiViewModel.uiState.collectAsState()
 
     val startDestination = remember {
         when (authState.loggedInRole) {
@@ -119,6 +125,10 @@ fun BimbelTrackNavHost(
                 onOpenDaftarJadwalSiswa = {
                     jadwalViewModel.clearStatus()
                     navController.navigate(Screen.DaftarJadwalSiswa.route)
+                },
+                onOpenRiwayatEvaluasiSiswa = {
+                    evaluasiViewModel.clearStatus()
+                    navController.navigate(Screen.RaporSiswa.route)
                 },
                 onLogoutClick = {
                     authViewModel.logout {
@@ -226,6 +236,18 @@ fun BimbelTrackNavHost(
             )
         }
 
+        // Layar baca-saja untuk Siswa melihat dan mencari riwayat evaluasinya
+        composable(Screen.RaporSiswa.route) {
+            RiwayatEvaluasiSiswaScreen(
+                uiState = evaluasiState,
+                onLoadEvaluasi = { query -> evaluasiViewModel.loadEvaluasi(query) },
+                onBackClick = {
+                    evaluasiViewModel.clearStatus()
+                    navController.popBackStack()
+                }
+            )
+        }
+
         // --- Alur Peran Tentor ---
         composable(Screen.HomeTentor.route) {
             RoleHomeScreen(
@@ -241,6 +263,10 @@ fun BimbelTrackNavHost(
                 onOpenJadwalMasukTentor = {
                     jadwalViewModel.clearStatus()
                     navController.navigate(Screen.JadwalMasukTentor.route)
+                },
+                onOpenRiwayatEvaluasiTentor = {
+                    evaluasiViewModel.clearStatus()
+                    navController.navigate(Screen.RekapTentor.route)
                 },
                 onLogoutClick = {
                     authViewModel.logout {
@@ -274,8 +300,63 @@ fun BimbelTrackNavHost(
                 onBatalkanSesi = { jadwalId ->
                     jadwalViewModel.batalJadwal(jadwalId)
                 },
+                onCatatEvaluasiClick = { jadwalId ->
+                    evaluasiViewModel.clearStatus()
+                    navController.navigate(Screen.InputPresensiNilai.createRoute(jadwalId))
+                },
                 onBackClick = {
                     jadwalViewModel.clearStatus()
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Layar Tentor untuk melihat, mencari, dan memperbarui riwayat evaluasi mengajar
+        composable(Screen.RekapTentor.route) {
+            RiwayatEvaluasiTentorScreen(
+                uiState = evaluasiState,
+                onLoadEvaluasi = { query -> evaluasiViewModel.loadEvaluasi(query) },
+                onEditEvaluasiClick = { jadwalId, evaluasiId ->
+                    evaluasiViewModel.clearStatus()
+                    navController.navigate(Screen.InputPresensiNilai.createRoute(jadwalId, evaluasiId))
+                },
+                onBackClick = {
+                    evaluasiViewModel.clearStatus()
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Layar Tentor untuk mencatat presensi & nilai baru atau mengedit evaluasi selesai
+        composable(
+            route = Screen.InputPresensiNilai.route,
+            arguments = listOf(
+                navArgument("jadwalId") { type = NavType.IntType },
+                navArgument("evaluasiId") {
+                    type = NavType.IntType
+                    defaultValue = -1
+                }
+            )
+        ) { backStackEntry ->
+            val jadwalId = backStackEntry.arguments?.getInt("jadwalId") ?: 0
+            val rawEvaluasiId = backStackEntry.arguments?.getInt("evaluasiId") ?: -1
+            val initialEvaluasi = rawEvaluasiId
+                .takeIf { it > 0 }
+                ?.let { evaluasiViewModel.findEvaluasiById(it) }
+
+            FormEvaluasiScreen(
+                jadwalSesiId = jadwalId,
+                initialEvaluasi = initialEvaluasi,
+                uiState = evaluasiState,
+                onSubmitEvaluasi = { editingId, sesiId, kehadiran, nilaiText, catatan ->
+                    evaluasiViewModel.saveEvaluasi(editingId, sesiId, kehadiran, nilaiText, catatan)
+                },
+                onSavedSuccess = {
+                    evaluasiViewModel.clearStatus()
+                    navController.popBackStack()
+                },
+                onBackClick = {
+                    evaluasiViewModel.clearStatus()
                     navController.popBackStack()
                 }
             )
