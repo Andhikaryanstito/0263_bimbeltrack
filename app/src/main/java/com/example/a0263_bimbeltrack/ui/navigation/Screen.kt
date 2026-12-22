@@ -34,8 +34,13 @@ sealed class Screen(val route: String) {
             if (programId != null) "tentor_program_form?programId=$programId" else "tentor_program_form"
     }
     object JadwalMasukTentor : Screen("tentor_jadwal")
-    object InputPresensiNilai : Screen("tentor_presensi/{jadwalId}") {
-        fun createRoute(jadwalId: Int) = "tentor_presensi/$jadwalId"
+    object InputPresensiNilai : Screen("tentor_presensi/{jadwalId}?evaluasiId={evaluasiId}") {
+        fun createRoute(jadwalId: Int, evaluasiId: Int? = null) =
+            if (evaluasiId != null) {
+                "tentor_presensi/$jadwalId?evaluasiId=$evaluasiId"
+            } else {
+                "tentor_presensi/$jadwalId"
+            }
     }
     object RekapTentor : Screen("tentor_rekap")
     object LaporanPdfTentor : Screen("tentor_laporan_pdf")
