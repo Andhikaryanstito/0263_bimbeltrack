@@ -1,5 +1,6 @@
 package com.example.a0263_bimbeltrack.ui.screens.siswa
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,18 +9,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +47,7 @@ import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.components.StatusKehadiranBadge
 import com.example.a0263_bimbeltrack.ui.viewmodel.EvaluasiUiState
 
-// Layar baca-saja untuk Siswa melihat dan mencari riwayat presensi serta nilai latihan miliknya
+// Layar Riwayat Evaluasi Siswa (baca-saja) dengan kartu putih lembut, badge kehadiran, dan kotak nilai
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RiwayatEvaluasiSiswaScreen(
@@ -47,25 +57,26 @@ fun RiwayatEvaluasiSiswaScreen(
 ) {
     var searchQuery by rememberSaveable { mutableStateOf(uiState.searchQuery) }
 
-    // Ambil daftar riwayat evaluasi Siswa saat layar pertama kali dibuka
     LaunchedEffect(Unit) {
         onLoadEvaluasi(searchQuery)
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Riwayat Evaluasi Belajar") },
+                title = { Text("Riwayat Evaluasi Belajar", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
-                    TextButton(onClick = onBackClick) {
-                        Text("Kembali")
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali")
                     }
                 },
                 actions = {
-                    TextButton(onClick = { onLoadEvaluasi(searchQuery) }) {
-                        Text("Muat Ulang")
+                    IconButton(onClick = { onLoadEvaluasi(searchQuery) }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Muat Ulang")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { innerPadding ->
@@ -74,9 +85,8 @@ fun RiwayatEvaluasiSiswaScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Kolom pencarian riwayat evaluasi berdasarkan program, nama Tentor, atau catatan
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -85,11 +95,17 @@ fun RiwayatEvaluasiSiswaScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    label = { Text("Cari program, tentor, atau catatan") },
+                    placeholder = { Text("Cari program, tentor, atau catatan...") },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
                 )
-                Button(onClick = { onLoadEvaluasi(searchQuery) }) {
+                Button(
+                    onClick = { onLoadEvaluasi(searchQuery) },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.height(54.dp)
+                ) {
                     Text("Cari")
                 }
             }
@@ -98,7 +114,6 @@ fun RiwayatEvaluasiSiswaScreen(
                 MessageBanner(message = uiState.errorMessage, type = BannerType.ERROR)
             }
 
-            // Tampilkan loading, kondisi kosong, atau kartu daftar evaluasi baca-saja
             if (uiState.isLoading) {
                 LoadingView(message = "Memuat riwayat evaluasi belajar...")
             } else if (uiState.evaluasiList.isEmpty()) {
@@ -106,18 +121,23 @@ fun RiwayatEvaluasiSiswaScreen(
                     message = "Belum ada catatan evaluasi yang tercatat atau kata kunci tidak ditemukan."
                 )
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(uiState.evaluasiList, key = { it.id }) { item ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                            )
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = item.namaProgram ?: "Sesi #${item.jadwalSesiId}",
@@ -125,29 +145,32 @@ fun RiwayatEvaluasiSiswaScreen(
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     StatusKehadiranBadge(statusKehadiran = item.statusKehadiran)
                                 }
 
-                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = "Tentor: ${item.namaTentor ?: "-"}",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                Text(
-                                    text = "Sesi: ${item.tanggalSesi ?: item.tanggalEvaluasi} • ${item.jamMulai ?: "-"} - ${item.jamSelesai ?: "-"}",
+                                    text = "Tentor: ${item.namaTentor ?: "-"} • ${item.tanggalSesi ?: item.tanggalEvaluasi} (${item.jamMulai ?: "-"}-${item.jamSelesai ?: "-"})",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                ) {
+                                    Text(
+                                        text = "Nilai Latihan: ${item.nilaiLatihan?.toString() ?: "-"}",
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
                                 Text(
-                                    text = "Nilai Latihan: ${item.nilaiLatihan?.toString() ?: "-"}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = "Catatan: ${item.catatanEvaluasi ?: "-"}",
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = "Catatan: ${item.catatanEvaluasi?.ifBlank { "-" } ?: "-"}",
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                         }
