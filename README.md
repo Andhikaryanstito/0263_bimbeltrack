@@ -25,7 +25,7 @@
 | 3 | **Navigasi & Routing** | Multi-page app murni menggunakan **Navigation Compose** (`Screen.kt` & `BimbelTrackNavHost.kt`) | :white_check_mark: NavHost Aktif |
 | 4 | **State Management** | Arsitektur **MVVM** (Model-View-ViewModel) | :white_check_mark: Struktur Siap |
 | 5 | **Tabel / Entitas Data** | 4 Entitas Relasional PostgreSQL: `ProgramBimbel`, `ProfilTentor`, `JadwalSesi`, `CatatanEvaluasi` + `User` | :white_check_mark: Selaras dengan SRS |
-| 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :white_check_mark: Program & Profil Aktif |
+| 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :white_check_mark: Program, Jadwal & Evaluasi Aktif |
 | 7 | **REST API & Database** | HTTP Client ke backend `0263_API_bimbeltrack` dengan **PostgreSQL** (tanpa Room DB) | :white_check_mark: Terhubung Retrofit |
 | 8 | **File Storage** | Simpan dan baca berkas laporan PDF perkembangan belajar & rekap sesi di perangkat | :hourglass_flowing_sand: Terjadwal |
 | 9 | **UI/UX** | Antarmuka murni menggunakan **Jetpack Compose** Material 3 | :hourglass_flowing_sand: Tahap Implementasi |
@@ -77,3 +77,4 @@ Berikut adalah linimasa pengembangan proyek **BimbelTrack** berdasarkan riwayat 
 ### :date: Minggu 6 / Pertemuan 14 (21 Desember 2026 - 27 Desember 2026)
 * **Modul Jadwal Masuk Tentor** ( `57297df` , `d7a00c8` ): Pembuatan `DaftarJadwalTentorScreen.kt` (pencarian nama Siswa, dialog Setujui/Tolak untuk status `Menunggu` aktif, dan dialog Batalkan untuk status `Terjadwal`) serta penghubungan menu Tentor ke `BimbelTrackNavHost.kt`.
 * **Lapisan Data & Logika Modul Presensi Evaluasi** ( `4917476` , `3d8e82d` , `b47e435` , `aa6b3e9` , `1037347` ): Penambahan `EvaluasiValidator.kt`, DTO & endpoint `ApiService.kt`, `StatusKehadiranBadge.kt`, `EvaluasiRepository.kt`, dan `EvaluasiViewModel.kt`.
+* **Antarmuka Presensi, Riwayat Evaluasi & Integrasi NavHost** ( `9304cb3` , `5004dbc` , `b3bd0a0` , `07bacf1` , `b34c691` , `a91f8a7` , `cf44d07` ): Pembuatan `FormEvaluasiScreen.kt` (pencatatan & pembaruan evaluasi dengan logika nilai `Hadir`/`Izin`/`Alpa`), `RiwayatEvaluasiSiswaScreen.kt` (baca-saja + pencarian), `RiwayatEvaluasiTentorScreen.kt` (daftar & tombol perbarui evaluasi), tombol Catat Evaluasi pada `DaftarJadwalTentorScreen.kt`, serta integrasi ke `RoleHomeScreen.kt` dan `BimbelTrackNavHost.kt`.
