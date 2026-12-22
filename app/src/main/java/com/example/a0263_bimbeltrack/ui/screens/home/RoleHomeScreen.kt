@@ -34,9 +34,11 @@ fun RoleHomeScreen(
     userName: String,
     onOpenKatalogProgram: () -> Unit = {},
     onOpenDaftarJadwalSiswa: () -> Unit = {},
+    onOpenRiwayatEvaluasiSiswa: () -> Unit = {},
     onOpenProfilTentor: () -> Unit = {},
     onOpenKelolaProgram: () -> Unit = {},
     onOpenJadwalMasukTentor: () -> Unit = {},
+    onOpenRiwayatEvaluasiTentor: () -> Unit = {},
     onLogoutClick: () -> Unit
 ) {
     val isTentor = role == "tentor"
@@ -59,7 +61,8 @@ fun RoleHomeScreen(
             ),
             HomeMenuItem(
                 title = "Riwayat Presensi & Evaluasi Belajar",
-                subtitle = "Tahap berikutnya: catat dan perbarui evaluasi sesi selesai"
+                subtitle = "Lihat, cari, dan perbarui presensi serta nilai latihan sesi selesai",
+                onClick = onOpenRiwayatEvaluasiTentor
             ),
             HomeMenuItem(
                 title = "Unduh Laporan Rekapitulasi Mengajar (PDF)",
@@ -80,7 +83,8 @@ fun RoleHomeScreen(
             ),
             HomeMenuItem(
                 title = "Riwayat Presensi & Evaluasi (Baca-Saja)",
-                subtitle = "Tahap berikutnya: lihat dan cari nilai latihan Anda"
+                subtitle = "Lihat dan cari catatan kehadiran serta nilai latihan Anda",
+                onClick = onOpenRiwayatEvaluasiSiswa
             ),
             HomeMenuItem(
                 title = "Unduh Laporan Perkembangan Belajar (PDF)",
