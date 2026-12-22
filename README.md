@@ -27,8 +27,8 @@
 | 5 | **Tabel / Entitas Data** | 4 Entitas Relasional PostgreSQL: `ProgramBimbel`, `ProfilTentor`, `JadwalSesi`, `CatatanEvaluasi` + `User` | :white_check_mark: Selaras dengan SRS |
 | 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :white_check_mark: Program, Jadwal & Evaluasi Aktif |
 | 7 | **REST API & Database** | HTTP Client ke backend `0263_API_bimbeltrack` dengan **PostgreSQL** (tanpa Room DB) | :white_check_mark: Terhubung Retrofit |
-| 8 | **File Storage** | Simpan dan baca berkas laporan PDF perkembangan belajar & rekap sesi di perangkat | :hourglass_flowing_sand: Terjadwal |
-| 9 | **UI/UX** | Antarmuka murni menggunakan **Jetpack Compose** Material 3 | :hourglass_flowing_sand: Tahap Implementasi |
+| 8 | **File Storage** | Simpan dan baca berkas laporan PDF perkembangan belajar & rekap sesi di perangkat | :white_check_mark: PDF Lokal & FileProvider Aktif |
+| 9 | **UI/UX** | Antarmuka murni menggunakan **Jetpack Compose** Material 3 | :white_check_mark: Tema Royal Indigo & Material 3 |
 
 ---
 
@@ -78,3 +78,5 @@ Berikut adalah linimasa pengembangan proyek **BimbelTrack** berdasarkan riwayat 
 * **Modul Jadwal Masuk Tentor** ( `57297df` , `d7a00c8` ): Pembuatan `DaftarJadwalTentorScreen.kt` (pencarian nama Siswa, dialog Setujui/Tolak untuk status `Menunggu` aktif, dan dialog Batalkan untuk status `Terjadwal`) serta penghubungan menu Tentor ke `BimbelTrackNavHost.kt`.
 * **Lapisan Data & Logika Modul Presensi Evaluasi** ( `4917476` , `3d8e82d` , `b47e435` , `aa6b3e9` , `1037347` ): Penambahan `EvaluasiValidator.kt`, DTO & endpoint `ApiService.kt`, `StatusKehadiranBadge.kt`, `EvaluasiRepository.kt`, dan `EvaluasiViewModel.kt`.
 * **Antarmuka Presensi, Riwayat Evaluasi & Integrasi NavHost** ( `9304cb3` , `5004dbc` , `b3bd0a0` , `07bacf1` , `b34c691` , `a91f8a7` , `cf44d07` ): Pembuatan `FormEvaluasiScreen.kt` (pencatatan & pembaruan evaluasi dengan logika nilai `Hadir`/`Izin`/`Alpa`), `RiwayatEvaluasiSiswaScreen.kt` (baca-saja + pencarian), `RiwayatEvaluasiTentorScreen.kt` (daftar & tombol perbarui evaluasi), tombol Catat Evaluasi pada `DaftarJadwalTentorScreen.kt`, serta integrasi ke `RoleHomeScreen.kt` dan `BimbelTrackNavHost.kt`.
+* **Modul Laporan PDF (`Local File Storage`) & Kompatibilitas SDK** ( `7779bb5` , `8468bc1` , `5d30d9a` , `45e7af7` , `a5afbc5` , `831acfa` , `e8f9cac` , `2168f8a` , `a343331` , `269261c` ): Pembaruan `compileSdk` 37.1, penambahan DTO & endpoint laporan PDF, `FileProvider`, `PdfReportGenerator.kt` (Scoped Storage + `PdfDocument`), `LaporanRepository`, `LaporanViewModel`, layar `LaporanPdfSiswaScreen`, `LaporanPdfTentorScreen`, serta integrasi penuh ke `BimbelTrackNavHost.kt`.
+* **Pembaruan UI/UX Material 3 Royal Indigo & Pemilih Jadwal Interaktif** ( `84dec31` , `155a6b7` , `8a58af2` , `e6fcaec` , `8a507b4` , `fdc5dce` , `15dc365` , `80b7a7b` , `ccd7fb5` , `337678a` , `49db38d` , `130f81a` , `c3b1c75` , `9606a73` , `c0c382b` , `3253f75` , `cbf4676` , `cb46a41` , `fdb7998` , `16aa6f6` ): Penambahan ikon Material 3 (`material-icons-extended`), palet Royal Indigo & Sky lembut, format Rupiah, pembaruan Login & Register, Hero Gradient + Grid 2x2 + Bottom Navigation Bar pada Beranda, `DatePicker` & `TimePicker` interaktif pada pemesanan/reschedule jadwal, serta penyelarasan kartu modern pada seluruh layar Siswa dan Tentor.
