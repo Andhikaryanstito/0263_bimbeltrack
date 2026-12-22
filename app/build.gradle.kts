@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "com.example.a0263_bimbeltrack"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }
