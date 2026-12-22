@@ -36,6 +36,7 @@ fun RoleHomeScreen(
     onOpenDaftarJadwalSiswa: () -> Unit = {},
     onOpenProfilTentor: () -> Unit = {},
     onOpenKelolaProgram: () -> Unit = {},
+    onOpenJadwalMasukTentor: () -> Unit = {},
     onLogoutClick: () -> Unit
 ) {
     val isTentor = role == "tentor"
@@ -53,7 +54,8 @@ fun RoleHomeScreen(
             ),
             HomeMenuItem(
                 title = "Daftar Jadwal Masuk & Konfirmasi",
-                subtitle = "Tahap berikutnya: setujui, tolak, dan batalkan sesi"
+                subtitle = "Cari nama Siswa, setujui/tolak pengajuan, dan batalkan sesi terjadwal",
+                onClick = onOpenJadwalMasukTentor
             ),
             HomeMenuItem(
                 title = "Riwayat Presensi & Evaluasi Belajar",

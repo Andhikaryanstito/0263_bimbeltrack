@@ -18,6 +18,7 @@ import com.example.a0263_bimbeltrack.ui.screens.siswa.DetailProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.KatalogProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.PesanJadwalScreen
 import com.example.a0263_bimbeltrack.ui.screens.siswa.RescheduleJadwalScreen
+import com.example.a0263_bimbeltrack.ui.screens.tentor.DaftarJadwalTentorScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.FormProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.KelolaProgramScreen
 import com.example.a0263_bimbeltrack.ui.screens.tentor.ProfilTentorScreen
@@ -237,6 +238,10 @@ fun BimbelTrackNavHost(
                     programViewModel.clearStatus()
                     navController.navigate(Screen.KelolaProgram.route)
                 },
+                onOpenJadwalMasukTentor = {
+                    jadwalViewModel.clearStatus()
+                    navController.navigate(Screen.JadwalMasukTentor.route)
+                },
                 onLogoutClick = {
                     authViewModel.logout {
                         navController.navigate(Screen.Login.route) {
@@ -255,6 +260,24 @@ fun BimbelTrackNavHost(
                     profilTentorViewModel.saveProfil(gelar, keahlian, ketersediaan, kontak)
                 },
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        // Layar Tentor untuk melihat, mencari, menyetujui/menolak, dan membatalkan jadwal
+        composable(Screen.JadwalMasukTentor.route) {
+            DaftarJadwalTentorScreen(
+                uiState = jadwalState,
+                onLoadJadwal = { query -> jadwalViewModel.loadJadwal(query) },
+                onKonfirmasiStatus = { jadwalId, statusBaru ->
+                    jadwalViewModel.konfirmasiJadwal(jadwalId, statusBaru)
+                },
+                onBatalkanSesi = { jadwalId ->
+                    jadwalViewModel.batalJadwal(jadwalId)
+                },
+                onBackClick = {
+                    jadwalViewModel.clearStatus()
+                    navController.popBackStack()
+                }
             )
         }
 
