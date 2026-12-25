@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import com.example.a0263_bimbeltrack.domain.validator.JadwalValidator
-import com.example.a0263_bimbeltrack.data.repository.JadwalRepository
+import com.example.a0263_bimbeltrack.domain.repository.JadwalRepositoryContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,7 +25,7 @@ data class JadwalUiState(
  * ViewModel MVVM untuk seluruh alur penjadwalan Siswa dan Tentor.
  */
 class JadwalViewModel(
-    private val repository: JadwalRepository
+    private val repository: JadwalRepositoryContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(JadwalUiState())
@@ -176,7 +176,7 @@ class JadwalViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null, actionCompleted = false) }
     }
 
-    class Factory(private val repository: JadwalRepository) : ViewModelProvider.Factory {
+    class Factory(private val repository: JadwalRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(JadwalViewModel::class.java)) {

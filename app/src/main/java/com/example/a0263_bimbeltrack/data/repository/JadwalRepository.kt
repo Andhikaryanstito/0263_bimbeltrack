@@ -6,6 +6,7 @@ import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import com.example.a0263_bimbeltrack.data.model.RescheduleJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.UpdateStatusJadwalRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.domain.repository.JadwalRepositoryContract
 import com.google.gson.Gson
 import java.io.IOException
 
@@ -15,10 +16,10 @@ import java.io.IOException
  */
 class JadwalRepository(
     private val apiService: ApiService
-) {
+) : JadwalRepositoryContract {
     private val gson = Gson()
 
-    suspend fun getJadwal(query: String? = null): Result<List<JadwalSesi>> {
+    override suspend fun getJadwal(query: String?): Result<List<JadwalSesi>> {
         return try {
             val response = apiService.getJadwal(query?.trim()?.takeIf { it.isNotEmpty() })
             if (response.isSuccessful) {
@@ -33,7 +34,7 @@ class JadwalRepository(
         }
     }
 
-    suspend fun createJadwal(
+    override suspend fun createJadwal(
         programId: Int,
         tanggal: String,
         jamMulai: String,
@@ -64,7 +65,7 @@ class JadwalRepository(
         }
     }
 
-    suspend fun rescheduleJadwal(
+    override suspend fun rescheduleJadwal(
         jadwalId: Int,
         tanggal: String,
         jamMulai: String,
@@ -95,7 +96,7 @@ class JadwalRepository(
         }
     }
 
-    suspend fun updateStatusJadwal(jadwalId: Int, statusSesi: String): Result<JadwalSesi> {
+    override suspend fun updateStatusJadwal(jadwalId: Int, statusSesi: String): Result<JadwalSesi> {
         return try {
             val response = apiService.updateStatusJadwal(
                 id = jadwalId,
@@ -115,7 +116,7 @@ class JadwalRepository(
         }
     }
 
-    suspend fun batalJadwal(jadwalId: Int): Result<JadwalSesi> {
+    override suspend fun batalJadwal(jadwalId: Int): Result<JadwalSesi> {
         return try {
             val response = apiService.batalJadwal(jadwalId)
             if (response.isSuccessful) {
