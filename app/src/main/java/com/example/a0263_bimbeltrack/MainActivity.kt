@@ -5,15 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.a0263_bimbeltrack.data.local.PdfReportGenerator
-import com.example.a0263_bimbeltrack.data.local.TokenManager
-import com.example.a0263_bimbeltrack.data.remote.RetrofitClient
-import com.example.a0263_bimbeltrack.data.repository.AuthRepository
-import com.example.a0263_bimbeltrack.data.repository.EvaluasiRepository
-import com.example.a0263_bimbeltrack.data.repository.JadwalRepository
-import com.example.a0263_bimbeltrack.data.repository.LaporanRepository
-import com.example.a0263_bimbeltrack.data.repository.ProfilTentorRepository
-import com.example.a0263_bimbeltrack.data.repository.ProgramRepository
+import com.example.a0263_bimbeltrack.di.AppContainer
 import com.example.a0263_bimbeltrack.ui.navigation.BimbelTrackNavHost
 import com.example.a0263_bimbeltrack.ui.theme._0263_bimbeltrackTheme
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthViewModel
@@ -23,41 +15,34 @@ import com.example.a0263_bimbeltrack.ui.viewmodel.LaporanViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorViewModel
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramViewModel
 
+// Titik masuk utama aplikasi BimbelTrack yang menyiapkan AppContainer dan navigasi Compose
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val tokenManager = TokenManager(applicationContext)
-        val pdfReportGenerator = PdfReportGenerator(applicationContext)
-        val apiService = RetrofitClient.create(tokenManager)
-
-        val authRepository = AuthRepository(apiService, tokenManager)
-        val profilTentorRepository = ProfilTentorRepository(apiService)
-        val programRepository = ProgramRepository(apiService)
-        val jadwalRepository = JadwalRepository(apiService)
-        val evaluasiRepository = EvaluasiRepository(apiService)
-        val laporanRepository = LaporanRepository(apiService, pdfReportGenerator)
+        // Ambil seluruh dependency repository dari satu wadah AppContainer
+        val container = AppContainer(applicationContext)
 
         setContent {
             _0263_bimbeltrackTheme {
                 val authViewModel: AuthViewModel = viewModel(
-                    factory = AuthViewModel.Factory(authRepository)
+                    factory = AuthViewModel.Factory(container.authRepository)
                 )
                 val profilTentorViewModel: ProfilTentorViewModel = viewModel(
-                    factory = ProfilTentorViewModel.Factory(profilTentorRepository)
+                    factory = ProfilTentorViewModel.Factory(container.profilTentorRepository)
                 )
                 val programViewModel: ProgramViewModel = viewModel(
-                    factory = ProgramViewModel.Factory(programRepository)
+                    factory = ProgramViewModel.Factory(container.programRepository)
                 )
                 val jadwalViewModel: JadwalViewModel = viewModel(
-                    factory = JadwalViewModel.Factory(jadwalRepository)
+                    factory = JadwalViewModel.Factory(container.jadwalRepository)
                 )
                 val evaluasiViewModel: EvaluasiViewModel = viewModel(
-                    factory = EvaluasiViewModel.Factory(evaluasiRepository)
+                    factory = EvaluasiViewModel.Factory(container.evaluasiRepository)
                 )
                 val laporanViewModel: LaporanViewModel = viewModel(
-                    factory = LaporanViewModel.Factory(laporanRepository)
+                    factory = LaporanViewModel.Factory(container.laporanRepository)
                 )
                 BimbelTrackNavHost(
                     authViewModel = authViewModel,
