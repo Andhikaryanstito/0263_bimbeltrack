@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
-import com.example.a0263_bimbeltrack.data.model.JadwalValidator
+import com.example.a0263_bimbeltrack.domain.validator.JadwalValidator
 import com.example.a0263_bimbeltrack.data.repository.JadwalRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

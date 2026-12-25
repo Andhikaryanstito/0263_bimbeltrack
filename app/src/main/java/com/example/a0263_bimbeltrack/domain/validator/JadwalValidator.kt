@@ -1,4 +1,4 @@
-package com.example.a0263_bimbeltrack.data.model
+package com.example.a0263_bimbeltrack.domain.validator
 
 import java.time.LocalDate
 import java.time.LocalDateTime
