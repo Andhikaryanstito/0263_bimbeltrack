@@ -1,4 +1,4 @@
-package com.example.a0263_bimbeltrack.data.model
+package com.example.a0263_bimbeltrack.domain.validator
 
 // Hasil validasi form presensi dan evaluasi sebelum dikirim ke server
 data class EvaluasiValidationResult(

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
-import com.example.a0263_bimbeltrack.data.model.EvaluasiValidator
+import com.example.a0263_bimbeltrack.domain.validator.EvaluasiValidator
 import com.example.a0263_bimbeltrack.data.repository.EvaluasiRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
