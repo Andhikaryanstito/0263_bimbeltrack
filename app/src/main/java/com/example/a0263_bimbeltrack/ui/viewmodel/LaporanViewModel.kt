@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.local.SavedPdfFile
 import com.example.a0263_bimbeltrack.data.model.LaporanSiswaData
 import com.example.a0263_bimbeltrack.data.model.LaporanTentorData
-import com.example.a0263_bimbeltrack.data.repository.LaporanRepository
+import com.example.a0263_bimbeltrack.domain.repository.LaporanRepositoryContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +27,7 @@ data class LaporanUiState(
 
 // ViewModel MVVM untuk pratinjau ringkasan, unduh PDF, dan membuka kembali berkas PDF lokal
 class LaporanViewModel(
-    private val repository: LaporanRepository
+    private val repository: LaporanRepositoryContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LaporanUiState())
@@ -118,7 +118,7 @@ class LaporanViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
 
-    class Factory(private val repository: LaporanRepository) : ViewModelProvider.Factory {
+    class Factory(private val repository: LaporanRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(LaporanViewModel::class.java)) {

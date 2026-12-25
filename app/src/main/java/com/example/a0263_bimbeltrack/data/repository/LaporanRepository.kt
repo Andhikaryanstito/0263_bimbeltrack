@@ -7,6 +7,7 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.LaporanSiswaData
 import com.example.a0263_bimbeltrack.data.model.LaporanTentorData
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.domain.repository.LaporanRepositoryContract
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,11 +17,11 @@ import java.io.IOException
 class LaporanRepository(
     private val apiService: ApiService,
     private val pdfGenerator: PdfReportGenerator
-) {
+) : LaporanRepositoryContract {
     private val gson = Gson()
 
     // Mengambil data ringkasan dan riwayat laporan belajar Siswa dari server
-    suspend fun fetchLaporanSiswa(): Result<LaporanSiswaData> {
+    override suspend fun fetchLaporanSiswa(): Result<LaporanSiswaData> {
         return try {
             val response = apiService.getLaporanSiswa()
             if (response.isSuccessful) {
@@ -38,7 +39,7 @@ class LaporanRepository(
     }
 
     // Mengambil data rekapitulasi kegiatan mengajar Tentor dari server
-    suspend fun fetchLaporanTentor(): Result<LaporanTentorData> {
+    override suspend fun fetchLaporanTentor(): Result<LaporanTentorData> {
         return try {
             val response = apiService.getLaporanTentor()
             if (response.isSuccessful) {
@@ -56,7 +57,7 @@ class LaporanRepository(
     }
 
     // Mengambil data terbaru Siswa lalu menyusunnya menjadi berkas PDF lokal
-    suspend fun downloadPdfSiswa(): Result<Pair<LaporanSiswaData, SavedPdfFile>> {
+    override suspend fun downloadPdfSiswa(): Result<Pair<LaporanSiswaData, SavedPdfFile>> {
         val dataResult = fetchLaporanSiswa()
         val data = dataResult.getOrElse { return Result.failure(it) }
         return try {
@@ -70,7 +71,7 @@ class LaporanRepository(
     }
 
     // Mengambil data terbaru Tentor lalu menyusunnya menjadi berkas PDF lokal
-    suspend fun downloadPdfTentor(): Result<Pair<LaporanTentorData, SavedPdfFile>> {
+    override suspend fun downloadPdfTentor(): Result<Pair<LaporanTentorData, SavedPdfFile>> {
         val dataResult = fetchLaporanTentor()
         val data = dataResult.getOrElse { return Result.failure(it) }
         return try {
@@ -84,7 +85,7 @@ class LaporanRepository(
     }
 
     // Membuka berkas PDF yang telah disimpan menggunakan aplikasi pembaca PDF
-    fun openPdf(uri: Uri): Result<Unit> = pdfGenerator.openPdf(uri)
+    override fun openPdf(uri: Uri): Result<Unit> = pdfGenerator.openPdf(uri)
 
     private fun parseError(rawBody: String?, fallback: String): String {
         if (rawBody.isNullOrBlank()) return fallback
