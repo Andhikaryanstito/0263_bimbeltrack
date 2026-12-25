@@ -4,6 +4,7 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.ProgramBimbel
 import com.example.a0263_bimbeltrack.data.model.ProgramRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.domain.repository.ProgramRepositoryContract
 import com.google.gson.Gson
 import java.io.IOException
 
@@ -12,10 +13,10 @@ import java.io.IOException
  */
 class ProgramRepository(
     private val apiService: ApiService
-) {
+) : ProgramRepositoryContract {
     private val gson = Gson()
 
-    suspend fun getPrograms(query: String? = null, mine: Boolean? = null): Result<List<ProgramBimbel>> {
+    override suspend fun getPrograms(query: String?, mine: Boolean?): Result<List<ProgramBimbel>> {
         return try {
             val response = apiService.getPrograms(
                 query = query?.trim()?.takeIf { it.isNotEmpty() },
@@ -33,7 +34,7 @@ class ProgramRepository(
         }
     }
 
-    suspend fun getProgramById(id: Int): Result<ProgramBimbel> {
+    override suspend fun getProgramById(id: Int): Result<ProgramBimbel> {
         return try {
             val response = apiService.getProgramById(id)
             if (response.isSuccessful) {
@@ -50,7 +51,7 @@ class ProgramRepository(
         }
     }
 
-    suspend fun createProgram(request: ProgramRequest): Result<ProgramBimbel> {
+    override suspend fun createProgram(request: ProgramRequest): Result<ProgramBimbel> {
         return try {
             val response = apiService.createProgram(request)
             if (response.isSuccessful) {
@@ -67,7 +68,7 @@ class ProgramRepository(
         }
     }
 
-    suspend fun updateProgram(id: Int, request: ProgramRequest): Result<ProgramBimbel> {
+    override suspend fun updateProgram(id: Int, request: ProgramRequest): Result<ProgramBimbel> {
         return try {
             val response = apiService.updateProgram(id, request)
             if (response.isSuccessful) {
@@ -84,7 +85,7 @@ class ProgramRepository(
         }
     }
 
-    suspend fun deleteProgram(id: Int): Result<String> {
+    override suspend fun deleteProgram(id: Int): Result<String> {
         return try {
             val response = apiService.deleteProgram(id)
             if (response.isSuccessful) {

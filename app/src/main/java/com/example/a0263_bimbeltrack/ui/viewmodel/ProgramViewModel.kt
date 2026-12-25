@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.ProgramBimbel
 import com.example.a0263_bimbeltrack.data.model.ProgramRequest
-import com.example.a0263_bimbeltrack.data.repository.ProgramRepository
+import com.example.a0263_bimbeltrack.domain.repository.ProgramRepositoryContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +23,7 @@ data class ProgramUiState(
 )
 
 class ProgramViewModel(
-    private val repository: ProgramRepository
+    private val repository: ProgramRepositoryContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProgramUiState())
@@ -156,7 +156,7 @@ class ProgramViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null, formSaved = false) }
     }
 
-    class Factory(private val repository: ProgramRepository) : ViewModelProvider.Factory {
+    class Factory(private val repository: ProgramRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(ProgramViewModel::class.java)) {
