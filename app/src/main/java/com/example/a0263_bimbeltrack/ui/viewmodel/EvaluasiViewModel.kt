@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
 import com.example.a0263_bimbeltrack.domain.validator.EvaluasiValidator
-import com.example.a0263_bimbeltrack.data.repository.EvaluasiRepository
+import com.example.a0263_bimbeltrack.domain.repository.EvaluasiRepositoryContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +24,7 @@ data class EvaluasiUiState(
 
 // ViewModel MVVM untuk alur pencatatan, pembaruan, dan pencarian riwayat evaluasi
 class EvaluasiViewModel(
-    private val repository: EvaluasiRepository
+    private val repository: EvaluasiRepositoryContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(EvaluasiUiState())
@@ -109,7 +109,7 @@ class EvaluasiViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null, formSaved = false) }
     }
 
-    class Factory(private val repository: EvaluasiRepository) : ViewModelProvider.Factory {
+    class Factory(private val repository: EvaluasiRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(EvaluasiViewModel::class.java)) {

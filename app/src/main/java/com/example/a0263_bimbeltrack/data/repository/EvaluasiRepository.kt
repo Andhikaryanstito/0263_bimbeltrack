@@ -5,17 +5,18 @@ import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
 import com.example.a0263_bimbeltrack.data.model.CreateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.model.UpdateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.domain.repository.EvaluasiRepositoryContract
 import com.google.gson.Gson
 import java.io.IOException
 
 // Repository penghubung ViewModel dan REST API untuk presensi serta evaluasi belajar
 class EvaluasiRepository(
     private val apiService: ApiService
-) {
+) : EvaluasiRepositoryContract {
     private val gson = Gson()
 
     // Mengambil dan mencari daftar riwayat evaluasi sesuai peran akun pada JWT
-    suspend fun getEvaluasi(query: String? = null): Result<List<CatatanEvaluasi>> {
+    override suspend fun getEvaluasi(query: String?): Result<List<CatatanEvaluasi>> {
         return try {
             val response = apiService.getEvaluasi(query?.trim()?.takeIf { it.isNotEmpty() })
             if (response.isSuccessful) {
@@ -31,7 +32,7 @@ class EvaluasiRepository(
     }
 
     // Mencatat presensi dan evaluasi pertama kali untuk sesi Terjadwal yang sudah selesai
-    suspend fun createEvaluasi(
+    override suspend fun createEvaluasi(
         jadwalSesiId: Int,
         statusKehadiran: String,
         nilaiLatihan: Int?,
@@ -61,7 +62,7 @@ class EvaluasiRepository(
     }
 
     // Memperbarui data kehadiran, nilai latihan, atau catatan pada evaluasi yang sudah ada
-    suspend fun updateEvaluasi(
+    override suspend fun updateEvaluasi(
         evaluasiId: Int,
         statusKehadiran: String,
         nilaiLatihan: Int?,
