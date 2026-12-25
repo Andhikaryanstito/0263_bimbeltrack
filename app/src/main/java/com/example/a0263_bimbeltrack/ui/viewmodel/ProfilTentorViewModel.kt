@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.ProfilTentor
-import com.example.a0263_bimbeltrack.data.repository.ProfilTentorRepository
+import com.example.a0263_bimbeltrack.domain.repository.ProfilTentorRepositoryContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +19,7 @@ data class ProfilTentorUiState(
 )
 
 class ProfilTentorViewModel(
-    private val repository: ProfilTentorRepository
+    private val repository: ProfilTentorRepositoryContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfilTentorUiState())
@@ -74,7 +74,7 @@ class ProfilTentorViewModel(
         }
     }
 
-    class Factory(private val repository: ProfilTentorRepository) : ViewModelProvider.Factory {
+    class Factory(private val repository: ProfilTentorRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(ProfilTentorViewModel::class.java)) {

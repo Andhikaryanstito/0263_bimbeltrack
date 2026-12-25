@@ -4,6 +4,7 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.ProfilTentor
 import com.example.a0263_bimbeltrack.data.model.ProfilTentorRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.domain.repository.ProfilTentorRepositoryContract
 import com.google.gson.Gson
 import java.io.IOException
 
@@ -12,10 +13,10 @@ import java.io.IOException
  */
 class ProfilTentorRepository(
     private val apiService: ApiService
-) {
+) : ProfilTentorRepositoryContract {
     private val gson = Gson()
 
-    suspend fun getProfil(): Result<ProfilTentor?> {
+    override suspend fun getProfil(): Result<ProfilTentor?> {
         return try {
             val response = apiService.getProfilTentor()
             if (response.isSuccessful) {
@@ -30,7 +31,7 @@ class ProfilTentorRepository(
         }
     }
 
-    suspend fun upsertProfil(
+    override suspend fun upsertProfil(
         gelarAkademik: String,
         keahlianMapel: String,
         jadwalKetersediaan: String,
