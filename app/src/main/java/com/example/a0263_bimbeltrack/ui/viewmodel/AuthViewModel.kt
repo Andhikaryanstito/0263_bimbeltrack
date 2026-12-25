@@ -4,7 +4,7 @@ import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.a0263_bimbeltrack.data.repository.AuthRepository
+import com.example.a0263_bimbeltrack.domain.repository.AuthRepositoryContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +24,7 @@ data class AuthUiState(
  * ViewModel MVVM untuk alur Login, Register, dan Logout (sesuai SRS REQ-1 s.d. REQ-5).
  */
 class AuthViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepositoryContract
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -134,7 +134,7 @@ class AuthViewModel(
         _uiState.update { it.copy(errorMessage = null, infoMessage = null, registerSuccess = false) }
     }
 
-    class Factory(private val authRepository: AuthRepository) : ViewModelProvider.Factory {
+    class Factory(private val authRepository: AuthRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {

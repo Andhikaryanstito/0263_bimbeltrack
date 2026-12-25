@@ -7,6 +7,7 @@ import com.example.a0263_bimbeltrack.data.model.LoginRequest
 import com.example.a0263_bimbeltrack.data.model.RegisterRequest
 import com.example.a0263_bimbeltrack.data.model.User
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.domain.repository.AuthRepositoryContract
 import com.google.gson.Gson
 import java.io.IOException
 
@@ -16,10 +17,10 @@ import java.io.IOException
 class AuthRepository(
     private val apiService: ApiService,
     private val tokenManager: TokenManager
-) {
+) : AuthRepositoryContract {
     private val gson = Gson()
 
-    suspend fun login(email: String, password: String): Result<AuthResponse> {
+    override suspend fun login(email: String, password: String): Result<AuthResponse> {
         return try {
             val response = apiService.login(LoginRequest(email.trim(), password))
             if (response.isSuccessful) {
@@ -48,7 +49,7 @@ class AuthRepository(
         }
     }
 
-    suspend fun register(
+    override suspend fun register(
         namaLengkap: String,
         email: String,
         password: String,
@@ -81,7 +82,7 @@ class AuthRepository(
         }
     }
 
-    suspend fun logout(): Result<Unit> {
+    override suspend fun logout(): Result<Unit> {
         return try {
             runCatching { apiService.logout() }
             tokenManager.clearSession()
@@ -92,11 +93,11 @@ class AuthRepository(
         }
     }
 
-    fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
+    override fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 
-    fun getSavedRole(): String? = tokenManager.getUserRole()
+    override fun getSavedRole(): String? = tokenManager.getUserRole()
 
-    fun getSavedUserName(): String = tokenManager.getUserName()
+    override fun getSavedUserName(): String = tokenManager.getUserName()
 
     private fun parseErrorMessage(rawBody: String?, fallback: String): String {
         if (rawBody.isNullOrBlank()) return fallback
