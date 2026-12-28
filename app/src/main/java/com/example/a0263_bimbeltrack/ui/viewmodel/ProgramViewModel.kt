@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.ProgramBimbel
 import com.example.a0263_bimbeltrack.data.model.ProgramRequest
 import com.example.a0263_bimbeltrack.domain.repository.ProgramRepositoryContract
+import com.example.a0263_bimbeltrack.domain.validator.ProgramValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,29 +79,28 @@ class ProgramViewModel(
         jenjangPendidikan: String,
         deskripsi: String,
         jumlahSesiText: String,
-        biayaText: String
+        biayaText: String,
+        allowedSubjects: List<String> = emptyList()
     ) {
-        if (namaProgram.isBlank() || kategoriMapel.isBlank() || jenjangPendidikan.isBlank() ||
-            jumlahSesiText.isBlank() || biayaText.isBlank()
-        ) {
-            _uiState.update { it.copy(errorMessage = "Seluruh kolom wajib program harus diisi.") }
+        val validationError = ProgramValidator.validate(
+            namaProgram = namaProgram,
+            kategoriMapel = kategoriMapel,
+            jenjangPendidikan = jenjangPendidikan,
+            deskripsi = deskripsi,
+            jumlahSesiText = jumlahSesiText,
+            biayaText = biayaText,
+            allowedSubjects = allowedSubjects
+        )
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError, successMessage = null) }
             return
         }
 
-        val jumlahSesi = jumlahSesiText.trim().toIntOrNull()
-        if (jumlahSesi == null || jumlahSesi <= 0) {
-            _uiState.update { it.copy(errorMessage = "Jumlah sesi harus berupa angka bulat lebih dari 0.") }
-            return
-        }
-
-        val biaya = biayaText.trim().toDoubleOrNull()
-        if (biaya == null || biaya < 0.0) {
-            _uiState.update { it.copy(errorMessage = "Biaya harus berupa angka valid minimal 0.") }
-            return
-        }
+        val jumlahSesi = jumlahSesiText.filter { it.isDigit() }.toInt()
+        val biaya = biayaText.filter { it.isDigit() }.toDouble()
 
         val request = ProgramRequest(
-            namaProgram = namaProgram.trim(),
+            namaProgram = ProgramValidator.normalizeTitleCase(namaProgram),
             kategoriMapel = kategoriMapel.trim(),
             jenjangPendidikan = jenjangPendidikan.trim(),
             deskripsi = deskripsi.trim().takeIf { it.isNotEmpty() },

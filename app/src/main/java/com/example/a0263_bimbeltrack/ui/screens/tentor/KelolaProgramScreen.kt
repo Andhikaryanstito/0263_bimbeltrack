@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.a0263_bimbeltrack.data.model.ProfilTentor
 import com.example.a0263_bimbeltrack.data.model.ProgramBimbel
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.EmptyStateView
@@ -56,13 +57,16 @@ import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramUiState
 @Composable
 fun KelolaProgramScreen(
     uiState: ProgramUiState,
+    profilTentor: ProfilTentor? = null,
     onLoadMyPrograms: () -> Unit,
+    onOpenProfilTentor: () -> Unit = {},
     onAddClick: () -> Unit,
     onEditClick: (Int) -> Unit,
     onDeleteConfirm: (Int) -> Unit,
     onBackClick: () -> Unit
 ) {
     var pendingDeleteProgram by remember { mutableStateOf<ProgramBimbel?>(null) }
+    val hasProfile = profilTentor != null
 
     LaunchedEffect(Unit) {
         onLoadMyPrograms()
@@ -108,12 +112,14 @@ fun KelolaProgramScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(Icons.Rounded.Add, contentDescription = "Tambah Program")
+            if (hasProfile) {
+                FloatingActionButton(
+                    onClick = onAddClick,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = "Tambah Program")
+                }
             }
         }
     ) { innerPadding ->
@@ -124,6 +130,19 @@ fun KelolaProgramScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (!hasProfile) {
+                MessageBanner(
+                    message = "Lengkapi Profil Tentor terlebih dahulu agar dapat menambahkan program bimbingan.",
+                    type = BannerType.INFO
+                )
+                OutlinedButton(
+                    onClick = onOpenProfilTentor,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Lengkapi Profil Tentor")
+                }
+            }
             if (!uiState.successMessage.isNullOrBlank()) {
                 MessageBanner(message = uiState.successMessage, type = BannerType.SUCCESS)
             }
@@ -135,9 +154,13 @@ fun KelolaProgramScreen(
                 LoadingView(message = "Memuat daftar program Anda...")
             } else if (uiState.programs.isEmpty()) {
                 EmptyStateView(
-                    message = "Belum ada program bimbingan yang Anda buat.",
-                    actionLabel = "Tambah Program Pertama",
-                    onActionClick = onAddClick
+                    message = if (hasProfile) {
+                        "Belum ada program bimbingan yang Anda buat."
+                    } else {
+                        "Lengkapi Profil Tentor terlebih dahulu sebelum menambahkan program."
+                    },
+                    actionLabel = if (hasProfile) "Tambah Program Pertama" else "Buka Profil Tentor",
+                    onActionClick = if (hasProfile) onAddClick else onOpenProfilTentor
                 )
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {

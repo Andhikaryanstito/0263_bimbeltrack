@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.a0263_bimbeltrack.domain.util.IdentityFormatter
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
@@ -173,7 +174,7 @@ fun DetailProgramScreen(
                             )
                         }
                         Text(
-                            text = "${program.namaTentor ?: "-"} (${program.gelarAkademik ?: "-"})",
+                            text = "${program.namaTentor ?: "-"} (${program.gelarAkademik ?: "-"}) • ${IdentityFormatter.formatTentorCode(program.tentorId)}",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold
                         )

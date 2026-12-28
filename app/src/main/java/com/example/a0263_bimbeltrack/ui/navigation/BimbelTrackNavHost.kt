@@ -95,8 +95,11 @@ fun BimbelTrackNavHost(
         composable(Screen.Login.route) {
             LoginScreen(
                 uiState = authState,
-                onLoginClick = { email, password ->
-                    authViewModel.login(email, password)
+                onLoginClick = { email, password, rememberEmail ->
+                    authViewModel.login(email, password, rememberEmail)
+                },
+                onPrefillConsumed = {
+                    authViewModel.consumePrefilledEmail()
                 },
                 onNavigateToRegister = {
                     authViewModel.clearMessages()
@@ -108,8 +111,8 @@ fun BimbelTrackNavHost(
         composable(Screen.Register.route) {
             RegisterScreen(
                 uiState = authState,
-                onRegisterClick = { nama, email, password, role ->
-                    authViewModel.register(nama, email, password, role)
+                onRegisterClick = { nama, email, password, confirmPassword, role ->
+                    authViewModel.register(nama, email, password, confirmPassword, role)
                 },
                 onNavigateToLogin = {
                     authViewModel.clearMessages()
@@ -308,10 +311,15 @@ fun BimbelTrackNavHost(
         composable(Screen.ProfilTentor.route) {
             ProfilTentorScreen(
                 uiState = profilState,
+                userId = authState.loggedInUserId,
+                userName = authState.loggedInName,
+                userEmail = authState.loggedInEmail,
                 onLoadProfil = { profilTentorViewModel.loadProfil() },
                 onSaveProfil = { gelar, keahlian, ketersediaan, kontak ->
                     profilTentorViewModel.saveProfil(gelar, keahlian, ketersediaan, kontak)
                 },
+                onValidationError = { msg -> profilTentorViewModel.showValidationError(msg) },
+                onClearMessages = { profilTentorViewModel.clearMessages() },
                 onBackClick = { navController.popBackStack() }
             )
         }
@@ -404,9 +412,16 @@ fun BimbelTrackNavHost(
         }
 
         composable(Screen.KelolaProgram.route) {
+            LaunchedEffect(Unit) {
+                profilTentorViewModel.loadProfil()
+            }
             KelolaProgramScreen(
                 uiState = programState,
+                profilTentor = profilState.profil,
                 onLoadMyPrograms = { programViewModel.loadMyPrograms() },
+                onOpenProfilTentor = {
+                    navController.navigate(Screen.ProfilTentor.route)
+                },
                 onAddClick = {
                     programViewModel.clearStatus()
                     navController.navigate(Screen.FormProgram.createRoute(null))
@@ -433,11 +448,20 @@ fun BimbelTrackNavHost(
         ) { backStackEntry ->
             val rawId = backStackEntry.arguments?.getInt("programId") ?: -1
             val editingId = rawId.takeIf { it > 0 }
+            LaunchedEffect(Unit) {
+                if (profilState.profil == null) {
+                    profilTentorViewModel.loadProfil()
+                }
+            }
             FormProgramScreen(
                 editingProgramId = editingId,
+                profilTentor = profilState.profil,
                 uiState = programState,
                 onLoadProgram = { id -> programViewModel.loadProgramDetail(id) },
-                onSubmit = { nama, kategori, jenjang, deskripsi, sesi, biaya ->
+                onOpenProfilTentor = {
+                    navController.navigate(Screen.ProfilTentor.route)
+                },
+                onSubmit = { nama, kategori, jenjang, deskripsi, sesi, biaya, allowedSubjects ->
                     programViewModel.saveProgram(
                         editingProgramId = editingId,
                         namaProgram = nama,
@@ -445,7 +469,8 @@ fun BimbelTrackNavHost(
                         jenjangPendidikan = jenjang,
                         deskripsi = deskripsi,
                         jumlahSesiText = sesi,
-                        biayaText = biaya
+                        biayaText = biaya,
+                        allowedSubjects = allowedSubjects
                     )
                 },
                 onSavedNavigateBack = {
