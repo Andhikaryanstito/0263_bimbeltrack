@@ -17,6 +17,7 @@ import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import com.example.a0263_bimbeltrack.data.model.LaporanSiswaData
 import com.example.a0263_bimbeltrack.data.model.LaporanTentorData
+import com.example.a0263_bimbeltrack.domain.util.IdentityFormatter
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDateTime
@@ -56,8 +57,9 @@ class PdfReportGenerator(private val context: Context) {
             printDate = printDate
         )
 
-        // Gambar informasi identitas Siswa
+        // Gambar informasi identitas Siswa beserta kode dinamis SIS-XXXX
         y = drawSectionTitle(canvas, "Identitas Siswa", y)
+        y = drawKeyValue(canvas, "Kode Siswa", IdentityFormatter.formatSiswaCode(data.siswa.id), y)
         y = drawKeyValue(canvas, "Nama Lengkap", data.siswa.namaLengkap.ifBlank { "-" }, y)
         y = drawKeyValue(canvas, "Email", data.siswa.email.ifBlank { "-" }, y)
         y += 10f
@@ -92,11 +94,16 @@ class PdfReportGenerator(private val context: Context) {
 
                 val nilaiLabel = item.nilaiLatihan?.toString() ?: "-"
                 val kehadiran = item.statusKehadiran ?: "-"
+                val tentorLabel = buildString {
+                    append(item.namaTentor)
+                    if (!item.gelarAkademik.isNullOrBlank()) append(" (${item.gelarAkademik})")
+                    if (item.tentorId > 0) append(" [${IdentityFormatter.formatTentorCode(item.tentorId)}]")
+                }
                 y = drawSessionCard(
                     canvas = canvas,
                     yStart = y,
                     title = "${index + 1}. ${item.namaProgram} (${item.kategoriMapel})",
-                    line1 = "Tanggal: ${item.tanggal} | ${item.jamMulai}-${item.jamSelesai} (${item.metodeBelajar}) | Tentor: ${item.namaTentor}",
+                    line1 = "Tanggal: ${item.tanggal} | ${item.jamMulai}-${item.jamSelesai} (${item.metodeBelajar}) | Tentor: $tentorLabel",
                     line2 = "Kehadiran: $kehadiran | Nilai Latihan: $nilaiLabel",
                     line3 = "Catatan: ${item.catatanEvaluasi?.ifBlank { "-" } ?: "-"}"
                 )
@@ -128,6 +135,7 @@ class PdfReportGenerator(private val context: Context) {
         )
 
         y = drawSectionTitle(canvas, "Identitas Tentor", y)
+        y = drawKeyValue(canvas, "Kode Tentor", IdentityFormatter.formatTentorCode(data.tentor.id), y)
         y = drawKeyValue(canvas, "Nama & Gelar", "${data.tentor.namaLengkap} (${data.tentor.gelarAkademik})", y)
         y = drawKeyValue(canvas, "Keahlian Mapel", data.tentor.keahlianMapel.ifBlank { "-" }, y)
         y = drawKeyValue(canvas, "Kontak", data.tentor.kontakTelepon.ifBlank { "-" }, y)
@@ -160,10 +168,15 @@ class PdfReportGenerator(private val context: Context) {
 
                 val nilaiLabel = item.nilaiLatihan?.toString() ?: "-"
                 val kehadiran = item.statusKehadiran ?: "-"
+                val siswaLabel = buildString {
+                    append(item.namaSiswa)
+                    if (item.siswaId > 0) append(" [${IdentityFormatter.formatSiswaCode(item.siswaId)}]")
+                    if (!item.emailSiswa.isNullOrBlank()) append(" - ${item.emailSiswa}")
+                }
                 y = drawSessionCard(
                     canvas = canvas,
                     yStart = y,
-                    title = "${index + 1}. ${item.namaProgram} — Siswa: ${item.namaSiswa}",
+                    title = "${index + 1}. ${item.namaProgram} — Siswa: $siswaLabel",
                     line1 = "Tanggal: ${item.tanggal} | ${item.jamMulai}-${item.jamSelesai} (${item.metodeBelajar})",
                     line2 = "Kehadiran: $kehadiran | Nilai Latihan: $nilaiLabel",
                     line3 = "Catatan: ${item.catatanEvaluasi?.ifBlank { "-" } ?: "-"}"
@@ -185,7 +198,10 @@ class PdfReportGenerator(private val context: Context) {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(Intent.createChooser(intent, "Buka Laporan PDF dengan"))
+            val chooser = Intent.createChooser(intent, "Buka Laporan PDF dengan").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(chooser)
             Result.success(Unit)
         } catch (_: ActivityNotFoundException) {
             Result.failure(Exception("Tidak ditemukan aplikasi pembaca PDF pada perangkat ini."))
