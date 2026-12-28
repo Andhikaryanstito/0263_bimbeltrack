@@ -28,8 +28,16 @@ data class CatatanEvaluasi(
     val namaProgram: String? = null,
     @SerializedName("kategori_mapel")
     val kategoriMapel: String? = null,
+    @SerializedName("tentor_id")
+    val tentorId: Int = 0,
     @SerializedName("nama_tentor")
     val namaTentor: String? = null,
+    @SerializedName("gelar_akademik")
+    val gelarAkademik: String? = null,
+    @SerializedName("siswa_id")
+    val siswaId: Int = 0,
     @SerializedName("nama_siswa")
-    val namaSiswa: String? = null
+    val namaSiswa: String? = null,
+    @SerializedName("email_siswa")
+    val emailSiswa: String? = null
 )

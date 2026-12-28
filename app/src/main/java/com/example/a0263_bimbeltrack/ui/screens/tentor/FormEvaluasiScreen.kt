@@ -148,13 +148,16 @@ fun FormEvaluasiScreen(
 
                     OutlinedTextField(
                         value = nilaiText,
-                        onValueChange = { nilaiText = it },
-                        label = {
+                        onValueChange = { input ->
+                            nilaiText = input.filter { it.isDigit() }.take(3)
+                        },
+                        label = { Text("Nilai Latihan") },
+                        supportingText = {
                             Text(
                                 if (statusKehadiran == "Hadir") {
-                                    "Nilai Latihan (0 - 100)"
+                                    "Bilangan bulat 0 sampai 100"
                                 } else {
-                                    "Nilai Latihan (dikosongkan saat Izin/Alpa)"
+                                    "Otomatis dikosongkan saat status $statusKehadiran"
                                 }
                             )
                         },
@@ -167,8 +170,9 @@ fun FormEvaluasiScreen(
 
                     OutlinedTextField(
                         value = catatan,
-                        onValueChange = { catatan = it },
-                        label = { Text("Catatan Umpan Balik Belajar (opsional)") },
+                        onValueChange = { catatan = it.take(500) },
+                        label = { Text("Catatan Evaluasi") },
+                        placeholder = { Text("Opsional, maks. 500 karakter") },
                         minLines = 3,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),

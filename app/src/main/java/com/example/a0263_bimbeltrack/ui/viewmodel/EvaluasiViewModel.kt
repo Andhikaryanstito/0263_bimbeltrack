@@ -53,7 +53,7 @@ class EvaluasiViewModel(
         nilaiText: String,
         catatanEvaluasi: String
     ) {
-        val validation = EvaluasiValidator.validate(statusKehadiran, nilaiText)
+        val validation = EvaluasiValidator.validate(statusKehadiran, nilaiText, catatanEvaluasi)
         if (validation.errorMessage != null) {
             _uiState.update { it.copy(errorMessage = validation.errorMessage, successMessage = null) }
             return

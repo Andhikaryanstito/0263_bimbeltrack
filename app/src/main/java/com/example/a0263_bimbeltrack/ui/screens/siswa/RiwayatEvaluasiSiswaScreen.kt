@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
@@ -39,7 +42,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.a0263_bimbeltrack.domain.util.IdentityFormatter
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.EmptyStateView
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
@@ -94,10 +99,22 @@ fun RiwayatEvaluasiSiswaScreen(
             ) {
                 OutlinedTextField(
                     value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    onValueChange = { searchQuery = it.replace("\n", "") },
                     placeholder = { Text("Cari program, tentor, atau catatan...") },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = {
+                                searchQuery = ""
+                                onLoadEvaluasi("")
+                            }) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian")
+                            }
+                        }
+                    },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onLoadEvaluasi(searchQuery) }),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
                 )
@@ -150,7 +167,12 @@ fun RiwayatEvaluasiSiswaScreen(
                                 }
 
                                 Text(
-                                    text = "Tentor: ${item.namaTentor ?: "-"} • ${item.tanggalSesi ?: item.tanggalEvaluasi} (${item.jamMulai ?: "-"}-${item.jamSelesai ?: "-"})",
+                                    text = buildString {
+                                        append("Tentor: ${item.namaTentor ?: "-"}")
+                                        if (!item.gelarAkademik.isNullOrBlank()) append(" (${item.gelarAkademik})")
+                                        if (item.tentorId > 0) append(" • ${IdentityFormatter.formatTentorCode(item.tentorId)}")
+                                        append(" • ${item.tanggalSesi ?: item.tanggalEvaluasi} (${item.jamMulai ?: "-"}-${item.jamSelesai ?: "-"})")
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

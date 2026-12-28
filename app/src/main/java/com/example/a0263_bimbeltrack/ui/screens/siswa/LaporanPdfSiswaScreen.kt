@@ -195,14 +195,22 @@ fun LaporanPdfSiswaScreen(
                     }
                 }
 
-                // Tombol utama Unduh & Simpan PDF ke penyimpanan lokal
+                val hasData = (ringkasan?.totalSesiSelesai ?: 0) > 0
+                if (!hasData) {
+                    MessageBanner(
+                        message = "Belum ada sesi berstatus Selesai. Laporan PDF dapat diunduh setelah Tentor mencatat evaluasi.",
+                        type = BannerType.INFO
+                    )
+                }
+
+                // Tombol utama Unduh & Simpan PDF ke penyimpanan lokal (nonaktif saat data kosong)
                 Button(
                     onClick = onDownloadPdf,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(14.dp),
-                    enabled = !uiState.isDownloading
+                    enabled = !uiState.isDownloading && hasData
                 ) {
                     if (uiState.isDownloading) {
                         CircularProgressIndicator(

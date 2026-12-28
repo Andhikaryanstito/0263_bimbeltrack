@@ -41,8 +41,14 @@ data class ItemLaporanSiswa(
     val namaProgram: String = "",
     @SerializedName("kategori_mapel")
     val kategoriMapel: String = "",
+    @SerializedName("tentor_id")
+    val tentorId: Int = 0,
     @SerializedName("nama_tentor")
     val namaTentor: String = "",
+    @SerializedName("gelar_akademik")
+    val gelarAkademik: String? = null,
+    @SerializedName("keahlian_mapel")
+    val keahlianMapel: String? = null,
     @SerializedName("status_kehadiran")
     val statusKehadiran: String? = null,
     @SerializedName("nilai_latihan")
@@ -107,6 +113,8 @@ data class ItemLaporanTentor(
     val siswaId: Int = 0,
     @SerializedName("nama_siswa")
     val namaSiswa: String = "",
+    @SerializedName("email_siswa")
+    val emailSiswa: String? = null,
     @SerializedName("status_kehadiran")
     val statusKehadiran: String? = null,
     @SerializedName("nilai_latihan")

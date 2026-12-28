@@ -188,13 +188,21 @@ fun LaporanPdfTentorScreen(
                     }
                 }
 
+                val hasData = (ringkasan?.totalSesiTerlaksana ?: 0) > 0
+                if (!hasData) {
+                    MessageBanner(
+                        message = "Belum ada sesi mengajar berstatus Selesai. Rekap PDF dapat diunduh setelah ada sesi yang dievaluasi.",
+                        type = BannerType.INFO
+                    )
+                }
+
                 Button(
                     onClick = onDownloadPdf,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(14.dp),
-                    enabled = !uiState.isDownloading
+                    enabled = !uiState.isDownloading && hasData
                 ) {
                     if (uiState.isDownloading) {
                         CircularProgressIndicator(

@@ -44,4 +44,17 @@ class EvaluasiValidatorTest {
         val result = EvaluasiValidator.validate("Sakit", "")
         assertNotNull(result.errorMessage)
     }
+
+    @Test
+    fun catatanDenganSimbolIlegalAtauEmoji_ditolak() {
+        assertNotNull(EvaluasiValidator.validate("Hadir", "85", "Bagus <script>").errorMessage)
+        assertNotNull(EvaluasiValidator.validate("Hadir", "85", "Mantap 😀").errorMessage)
+        assertNull(EvaluasiValidator.validate("Hadir", "85", "Bagus sekali, tingkatkan latihan soal!").errorMessage)
+    }
+
+    @Test
+    fun nilaiMengandungNonDigit_ditolak() {
+        assertNotNull(EvaluasiValidator.validate("Hadir", "-10").errorMessage)
+        assertNotNull(EvaluasiValidator.validate("Hadir", "85.5").errorMessage)
+    }
 }
