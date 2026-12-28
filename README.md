@@ -23,7 +23,7 @@
 | 1 | **Authentication** | Login, Register, Logout & Refresh Token JWT (Android Keystore) | :white_check_mark: Terintegrasi |
 | 2 | **Authorization** | 2 Level Peran: **Siswa** & **Tentor** (Role-Based UI) | :white_check_mark: Rute & Beranda Terpisah |
 | 3 | **Navigasi & Routing** | Multi-page app murni menggunakan **Navigation Compose** (`Screen.kt` & `BimbelTrackNavHost.kt`) | :white_check_mark: NavHost Aktif |
-| 4 | **State Management** | Arsitektur **MVVM** (Model-View-ViewModel) | :white_check_mark: Struktur Siap |
+| 4 | **State Management** | Arsitektur **MVVM + Domain Ringkas & AppContainer** | :white_check_mark: StateFlow & DI Manual Aktif |
 | 5 | **Tabel / Entitas Data** | 4 Entitas Relasional PostgreSQL: `ProgramBimbel`, `ProfilTentor`, `JadwalSesi`, `CatatanEvaluasi` + `User` | :white_check_mark: Selaras dengan SRS |
 | 6 | **5 Fitur CRUDS** | Create, Read, Update, Delete, dan Search terintegrasi pada kedua peran | :white_check_mark: Program, Jadwal & Evaluasi Aktif |
 | 7 | **REST API & Database** | HTTP Client ke backend `0263_API_bimbeltrack` dengan **PostgreSQL** (tanpa Room DB) | :white_check_mark: Terhubung Retrofit |
@@ -32,21 +32,30 @@
 
 ---
 
-## 3. Struktur Direktori Proyek (MVVM)
+## 3. Struktur Direktori Proyek (MVVM + Domain Ringkas)
 
 ```text
 com.example.a0263_bimbeltrack/
 ├── data/
-│   ├── model/         # Model User & 4 Entitas Utama (ProgramBimbel, ProfilTentor, JadwalSesi, CatatanEvaluasi)
-│   ├── remote/        # Daftar endpoint REST API (ApiEndpoints.kt) & HTTP Client
-│   └── repository/    # Repository penghubung data REST API dengan ViewModel
+│   ├── local/         # Penyimpanan aman lokal (TokenManager & PdfReportGenerator)
+│   ├── model/         # Model User, DTO & 4 Entitas Utama (ProgramBimbel, ProfilTentor, JadwalSesi, CatatanEvaluasi)
+│   ├── remote/        # Daftar endpoint REST API (ApiEndpoints.kt), ApiService & RetrofitClient
+│   └── repository/    # Implementasi repository penghubung data REST API & lokal dengan ViewModel
+├── di/
+│   └── AppContainer.kt # Wadah dependency injection manual (token, API, repository)
+├── domain/
+│   ├── repository/    # 6 kontrak interface repository (*RepositoryContract.kt)
+│   └── validator/     # Aturan validasi bisnis murni (JadwalValidator, EvaluasiValidator)
 ├── ui/
-│   ├── components/    # Komponen reusable Jetpack Compose
-│   ├── navigation/    # Rute dan graph Navigation Compose (Screen.kt)
-│   ├── screens/       # Halaman antarmuka untuk peran Siswa dan Tentor
-│   └── theme/         # Material Theme (Color, Typography, Shape)
+│   ├── components/    # Komponen reusable Material 3 (badge, banner, picker tanggal/jam, loading)
+│   ├── navigation/    # Rute dan graph Navigation Compose (Screen.kt & BimbelTrackNavHost.kt)
+│   ├── screens/       # Halaman antarmuka per kelompok (auth/, home/, siswa/, tentor/)
+│   ├── theme/         # Material Theme Royal Indigo (Color, Type, Theme)
+│   └── viewmodel/     # ViewModel berbasis StateFlow untuk seluruh fitur Siswa dan Tentor
 └── MainActivity.kt    # Entry point aplikasi
 ```
+
+> **Catatan:** Unit test lokal tersedia di `app/src/test/` dan panduan peta alur kode untuk persiapan UCP tersedia di [`docs/PETA_KODE.md`](docs/PETA_KODE.md).
 
 ---
 
@@ -79,4 +88,8 @@ Berikut adalah linimasa pengembangan proyek **BimbelTrack** berdasarkan riwayat 
 * **Lapisan Data & Logika Modul Presensi Evaluasi** ( `4917476` , `3d8e82d` , `b47e435` , `aa6b3e9` , `1037347` ): Penambahan `EvaluasiValidator.kt`, DTO & endpoint `ApiService.kt`, `StatusKehadiranBadge.kt`, `EvaluasiRepository.kt`, dan `EvaluasiViewModel.kt`.
 * **Antarmuka Presensi, Riwayat Evaluasi & Integrasi NavHost** ( `9304cb3` , `5004dbc` , `b3bd0a0` , `07bacf1` , `b34c691` , `a91f8a7` , `cf44d07` ): Pembuatan `FormEvaluasiScreen.kt` (pencatatan & pembaruan evaluasi dengan logika nilai `Hadir`/`Izin`/`Alpa`), `RiwayatEvaluasiSiswaScreen.kt` (baca-saja + pencarian), `RiwayatEvaluasiTentorScreen.kt` (daftar & tombol perbarui evaluasi), tombol Catat Evaluasi pada `DaftarJadwalTentorScreen.kt`, serta integrasi ke `RoleHomeScreen.kt` dan `BimbelTrackNavHost.kt`.
 * **Modul Laporan PDF (`Local File Storage`) & Kompatibilitas SDK** ( `7779bb5` , `8468bc1` , `5d30d9a` , `45e7af7` , `a5afbc5` , `831acfa` , `e8f9cac` , `2168f8a` , `a343331` , `269261c` ): Pembaruan `compileSdk` 37.1, penambahan DTO & endpoint laporan PDF, `FileProvider`, `PdfReportGenerator.kt` (Scoped Storage + `PdfDocument`), `LaporanRepository`, `LaporanViewModel`, layar `LaporanPdfSiswaScreen`, `LaporanPdfTentorScreen`, serta integrasi penuh ke `BimbelTrackNavHost.kt`.
-* **Pembaruan UI/UX Material 3 Royal Indigo & Pemilih Jadwal Interaktif** ( `84dec31` , `155a6b7` , `8a58af2` , `e6fcaec` , `8a507b4` , `fdc5dce` , `15dc365` , `80b7a7b` , `ccd7fb5` , `337678a` , `49db38d` , `130f81a` , `c3b1c75` , `9606a73` , `c0c382b` , `3253f75` , `cbf4676` , `cb46a41` , `fdb7998` , `16aa6f6` ): Penambahan ikon Material 3 (`material-icons-extended`), palet Royal Indigo & Sky lembut, format Rupiah, pembaruan Login & Register, Hero Gradient + Grid 2x2 + Bottom Navigation Bar pada Beranda, `DatePicker` & `TimePicker` interaktif pada pemesanan/reschedule jadwal, serta penyelarasan kartu modern pada seluruh layar Siswa dan Tentor.
+* **Pembaruan UI/UX Material 3 Royal Indigo & Pemilih Jadwal Interaktif** ( `84dec31` , `155a6b7` , `8a58af2` , `e6fcaec` , `8a507b4` , `fdc5dce` , `15dc365` , `80b7a7b` , `ccd7fb5` , `337678a` , `49db38d` , `130f81a` , `c3b1c75` , `9606a73` , `c0c382b` , `3253f75` , `cbf4676` , `cb46a41` , `fdb7998` , `16aa6f6` , `acf3f4f` ): Penambahan ikon Material 3 (`material-icons-extended`), palet Royal Indigo & Sky lembut, format Rupiah, pembaruan Login & Register, Hero Gradient + Grid 2x2 + Bottom Navigation Bar pada Beranda, `DatePicker` & `TimePicker` interaktif pada pemesanan/reschedule jadwal, serta penyelarasan kartu modern pada seluruh layar Siswa dan Tentor.
+* **Perapian Arsitektur Ringkas (`domain/`, `di/`), Unit Test & Peta Kode** ( `5a5bf4a` , `8be4315` , `2c12923` , `7344c1b` , `ec2ffbe` , `2b9690a` , `189f51e` , `ddcf2be` , `bec5fa3` , `0afd3ab` , `e98f123` , `2f69903` , `4d75a4a` , `ed19f27` , `4b65ce9` ): Perbaikan peringatan `Locale` pada `FormatUtils`, pemindahan validator ke `domain/validator`, penambahan 6 kontrak repository di `domain/repository`, wadah dependency injection manual `AppContainer.kt`, penyederhanaan `MainActivity.kt`, penambahan unit test (`JadwalValidatorTest`, `EvaluasiValidatorTest`, `FormatUtilsTest`), serta panduan navigasi kode UCP pada `docs/PETA_KODE.md`.
+
+### :date: Minggu 7 / Pertemuan 15 (28 Desember 2026 - 3 Januari 2027)
+* **Sinkronisasi Dokumentasi & Finalisasi Menuju UCP**: Pembaruan tabel pemenuhan rubrik, diagram struktur direktori (`di/`, `domain/`, `data/local/`, `ui/viewmodel/`), tautan `docs/PETA_KODE.md`, serta log progress commit pada `README.md` untuk persiapan uji validasi *end-to-end* bersama data seed backend sebelum UCP.
