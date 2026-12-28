@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +38,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -57,16 +61,27 @@ import com.example.a0263_bimbeltrack.ui.theme.SkyBlueAccent
 import com.example.a0263_bimbeltrack.ui.theme.SkyBlueSoft
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthUiState
 
-// Layar Masuk (Login) dengan header gradasi Royal Indigo lembut dan kartu form bersih
+// Layar Masuk (Login) dengan pre-fill email pasca-register dan opsi ingat email (sandi aman via JWT & Android Autofill)
 @Composable
 fun LoginScreen(
     uiState: AuthUiState,
-    onLoginClick: (email: String, password: String) -> Unit,
+    onLoginClick: (email: String, password: String, rememberEmail: Boolean) -> Unit,
+    onPrefillConsumed: () -> Unit = {},
     onNavigateToRegister: () -> Unit
 ) {
-    var email by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf(uiState.rememberedEmail) }
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var rememberEmail by rememberSaveable { mutableStateOf(true) }
+
+    // Pre-fill email otomatis setelah registrasi berhasil
+    LaunchedEffect(uiState.prefilledEmail) {
+        val prefill = uiState.prefilledEmail
+        if (!prefill.isNullOrBlank()) {
+            email = prefill
+            onPrefillConsumed()
+        }
+    }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
@@ -159,19 +174,23 @@ fun LoginScreen(
 
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Alamat Email") },
+                        onValueChange = { email = it.replace("\n", "") },
+                        label = { Text("Email") },
+                        placeholder = { Text("nama@email.com") },
                         leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !uiState.isLoading
                     )
 
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = { password = it.replace("\n", "") },
                         label = { Text("Kata Sandi") },
                         leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                         trailingIcon = {
@@ -185,15 +204,33 @@ fun LoginScreen(
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !uiState.isLoading
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    // Hanya menyimpan email terakhir; kata sandi tidak disimpan manual di aplikasi
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = rememberEmail,
+                            onCheckedChange = { rememberEmail = it },
+                            enabled = !uiState.isLoading
+                        )
+                        Text(
+                            text = "Ingat email terakhir",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     Button(
-                        onClick = { onLoginClick(email, password) },
+                        onClick = { onLoginClick(email, password, rememberEmail) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),

@@ -1,10 +1,10 @@
 package com.example.a0263_bimbeltrack.ui.viewmodel
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.domain.repository.AuthRepositoryContract
+import com.example.a0263_bimbeltrack.domain.validator.AuthValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,12 +16,16 @@ data class AuthUiState(
     val errorMessage: String? = null,
     val infoMessage: String? = null,
     val loggedInRole: String? = null,
+    val loggedInUserId: Int = 0,
     val loggedInName: String = "",
+    val loggedInEmail: String = "",
+    val rememberedEmail: String = "",
+    val prefilledEmail: String? = null,
     val registerSuccess: Boolean = false
 )
 
 /**
- * ViewModel MVVM untuk alur Login, Register, dan Logout (sesuai SRS REQ-1 s.d. REQ-5).
+ * ViewModel MVVM untuk alur Login, Register, dan Logout (sesuai SRS REQ-1 s.d. REQ-6).
  */
 class AuthViewModel(
     private val authRepository: AuthRepositoryContract
@@ -30,33 +34,47 @@ class AuthViewModel(
     private val _uiState = MutableStateFlow(
         AuthUiState(
             loggedInRole = if (authRepository.isLoggedIn()) authRepository.getSavedRole() else null,
-            loggedInName = authRepository.getSavedUserName()
+            loggedInUserId = if (authRepository.isLoggedIn()) authRepository.getSavedUserId() else 0,
+            loggedInName = authRepository.getSavedUserName(),
+            loggedInEmail = authRepository.getSavedUserEmail(),
+            rememberedEmail = authRepository.getRememberedEmail()
         )
     )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    fun login(email: String, password: String) {
-        val trimmedEmail = email.trim()
-        if (trimmedEmail.isEmpty() || password.isEmpty()) {
+    // Login tetap menerima akun lama/seed (mis. bimbel123) tanpa syarat kompleksitas registrasi baru
+    fun login(email: String, password: String, rememberEmail: Boolean = true) {
+        val normalizedEmail = AuthValidator.normalizeEmail(email)
+        if (normalizedEmail.isEmpty() || password.isEmpty()) {
             _uiState.update { it.copy(errorMessage = "Email dan kata sandi wajib diisi.") }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format alamat email tidak valid.") }
+        val emailError = AuthValidator.validateEmail(normalizedEmail)
+        if (emailError != null) {
+            _uiState.update { it.copy(errorMessage = emailError) }
             return
         }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
-            val result = authRepository.login(trimmedEmail, password)
+            val result = authRepository.login(normalizedEmail, password)
             result.fold(
                 onSuccess = { auth ->
+                    if (rememberEmail) {
+                        authRepository.saveRememberedEmail(normalizedEmail)
+                    } else {
+                        authRepository.clearRememberedEmail()
+                    }
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = null,
                             loggedInRole = auth.user.role,
-                            loggedInName = auth.user.namaLengkap
+                            loggedInUserId = auth.user.id,
+                            loggedInName = auth.user.namaLengkap,
+                            loggedInEmail = auth.user.email,
+                            rememberedEmail = if (rememberEmail) normalizedEmail else "",
+                            prefilledEmail = null
                         )
                     }
                 },
@@ -72,20 +90,33 @@ class AuthViewModel(
         }
     }
 
-    fun register(namaLengkap: String, email: String, password: String, role: String) {
-        val trimmedName = namaLengkap.trim()
-        val trimmedEmail = email.trim()
-
-        if (trimmedName.isEmpty() || trimmedEmail.isEmpty() || password.isEmpty()) {
-            _uiState.update { it.copy(errorMessage = "Seluruh kolom wajib diisi.") }
+    // Registrasi dengan validasi ketat nama (Title Case), email, sandi min. 8 karakter, dan konfirmasi sandi
+    fun register(
+        namaLengkap: String,
+        email: String,
+        password: String,
+        confirmPassword: String,
+        role: String
+    ) {
+        val namaError = AuthValidator.validateNama(namaLengkap)
+        if (namaError != null) {
+            _uiState.update { it.copy(errorMessage = namaError) }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format alamat email tidak valid.") }
+        val normalizedEmail = AuthValidator.normalizeEmail(email)
+        val emailError = AuthValidator.validateEmail(normalizedEmail)
+        if (emailError != null) {
+            _uiState.update { it.copy(errorMessage = emailError) }
             return
         }
-        if (password.length < 6) {
-            _uiState.update { it.copy(errorMessage = "Kata sandi minimal 6 karakter.") }
+        val passwordError = AuthValidator.validatePasswordRegister(password)
+        if (passwordError != null) {
+            _uiState.update { it.copy(errorMessage = passwordError) }
+            return
+        }
+        val confirmError = AuthValidator.validateConfirmPassword(password, confirmPassword)
+        if (confirmError != null) {
+            _uiState.update { it.copy(errorMessage = confirmError) }
             return
         }
         if (role != "siswa" && role != "tentor") {
@@ -93,18 +124,23 @@ class AuthViewModel(
             return
         }
 
+        val normalizedNama = AuthValidator.normalizeNamaTitleCase(namaLengkap)
+
         viewModelScope.launch {
             _uiState.update {
                 it.copy(isLoading = true, errorMessage = null, infoMessage = null, registerSuccess = false)
             }
-            val result = authRepository.register(trimmedName, trimmedEmail, password, role)
+            val result = authRepository.register(normalizedNama, normalizedEmail, password, role)
             result.fold(
                 onSuccess = {
+                    authRepository.saveRememberedEmail(normalizedEmail)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = null,
                             infoMessage = "Registrasi berhasil. Silakan masuk dengan akun Anda.",
+                            rememberedEmail = normalizedEmail,
+                            prefilledEmail = normalizedEmail,
                             registerSuccess = true
                         )
                     }
@@ -125,9 +161,14 @@ class AuthViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             authRepository.logout()
-            _uiState.value = AuthUiState()
+            val savedEmail = authRepository.getRememberedEmail()
+            _uiState.value = AuthUiState(rememberedEmail = savedEmail)
             onComplete()
         }
+    }
+
+    fun consumePrefilledEmail() {
+        _uiState.update { it.copy(prefilledEmail = null) }
     }
 
     fun clearMessages() {

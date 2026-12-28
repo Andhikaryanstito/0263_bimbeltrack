@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -60,17 +61,25 @@ import com.example.a0263_bimbeltrack.ui.theme.SkyBlueAccent
 import com.example.a0263_bimbeltrack.ui.theme.TealPrimary
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthUiState
 
-// Layar Pendaftaran Akun Baru dengan pemilih peran visual Siswa / Tentor
+// Layar Pendaftaran Akun Baru dengan validasi ketat dan Konfirmasi Kata Sandi (tidak disimpan ke DB)
 @Composable
 fun RegisterScreen(
     uiState: AuthUiState,
-    onRegisterClick: (namaLengkap: String, email: String, password: String, role: String) -> Unit,
+    onRegisterClick: (
+        namaLengkap: String,
+        email: String,
+        password: String,
+        confirmPassword: String,
+        role: String
+    ) -> Unit,
     onNavigateToLogin: () -> Unit
 ) {
     var namaLengkap by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
     var selectedRole by rememberSaveable { mutableStateOf("siswa") }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
@@ -159,31 +168,38 @@ fun RegisterScreen(
 
                     OutlinedTextField(
                         value = namaLengkap,
-                        onValueChange = { namaLengkap = it },
+                        onValueChange = { namaLengkap = it.replace("\n", "") },
                         label = { Text("Nama Lengkap") },
+                        supportingText = { Text("3-60 karakter, hanya huruf, spasi tunggal, titik, dan apostrof") },
                         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !uiState.isLoading
                     )
 
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Alamat Email") },
+                        onValueChange = { email = it.replace("\n", "") },
+                        label = { Text("Email") },
+                        placeholder = { Text("nama@email.com") },
                         leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !uiState.isLoading
                     )
 
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Kata Sandi (min. 6 karakter)") },
+                        onValueChange = { password = it.replace("\n", "") },
+                        label = { Text("Kata Sandi") },
+                        supportingText = { Text("Min. 8 karakter: huruf kapital, huruf kecil, angka, tanpa spasi") },
                         leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -196,7 +212,34 @@ fun RegisterScreen(
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Next
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !uiState.isLoading
+                    )
+
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it.replace("\n", "") },
+                        label = { Text("Konfirmasi Kata Sandi") },
+                        leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                        trailingIcon = {
+                            IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                                Icon(
+                                    imageVector = if (confirmPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = if (confirmPasswordVisible) "Sembunyikan konfirmasi sandi" else "Lihat konfirmasi sandi"
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !uiState.isLoading
                     )
@@ -204,7 +247,7 @@ fun RegisterScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Button(
-                        onClick = { onRegisterClick(namaLengkap, email, password, selectedRole) },
+                        onClick = { onRegisterClick(namaLengkap, email, password, confirmPassword, selectedRole) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),

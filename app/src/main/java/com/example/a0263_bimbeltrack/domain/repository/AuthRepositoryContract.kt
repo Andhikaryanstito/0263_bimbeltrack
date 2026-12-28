@@ -10,5 +10,10 @@ interface AuthRepositoryContract {
     suspend fun logout(): Result<Unit>
     fun isLoggedIn(): Boolean
     fun getSavedRole(): String?
+    fun getSavedUserId(): Int
     fun getSavedUserName(): String
+    fun getSavedUserEmail(): String
+    fun getRememberedEmail(): String
+    fun saveRememberedEmail(email: String)
+    fun clearRememberedEmail()
 }

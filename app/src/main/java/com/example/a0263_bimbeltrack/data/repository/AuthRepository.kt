@@ -22,7 +22,7 @@ class AuthRepository(
 
     override suspend fun login(email: String, password: String): Result<AuthResponse> {
         return try {
-            val response = apiService.login(LoginRequest(email.trim(), password))
+            val response = apiService.login(LoginRequest(email.trim().lowercase(), password))
             if (response.isSuccessful) {
                 val authData = response.body()?.data
                 if (authData != null) {
@@ -59,7 +59,7 @@ class AuthRepository(
             val response = apiService.register(
                 RegisterRequest(
                     namaLengkap = namaLengkap.trim(),
-                    email = email.trim(),
+                    email = email.trim().lowercase(),
                     password = password,
                     role = role
                 )
@@ -97,7 +97,17 @@ class AuthRepository(
 
     override fun getSavedRole(): String? = tokenManager.getUserRole()
 
+    override fun getSavedUserId(): Int = tokenManager.getUserId()
+
     override fun getSavedUserName(): String = tokenManager.getUserName()
+
+    override fun getSavedUserEmail(): String = tokenManager.getUserEmail()
+
+    override fun getRememberedEmail(): String = tokenManager.getRememberedEmail()
+
+    override fun saveRememberedEmail(email: String) = tokenManager.saveRememberedEmail(email)
+
+    override fun clearRememberedEmail() = tokenManager.clearRememberedEmail()
 
     private fun parseErrorMessage(rawBody: String?, fallback: String): String {
         if (rawBody.isNullOrBlank()) return fallback

@@ -60,7 +60,25 @@ class TokenManager(context: Context) {
     fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank() && !getUserRole().isNullOrBlank()
 
     fun clearSession() {
-        prefs.edit().clear().apply()
+        prefs.edit()
+            .remove(KEY_ACCESS_TOKEN)
+            .remove(KEY_REFRESH_TOKEN)
+            .remove(KEY_USER_ID)
+            .remove(KEY_USER_NAME)
+            .remove(KEY_USER_EMAIL)
+            .remove(KEY_USER_ROLE)
+            .apply()
+    }
+
+    // Menyimpan hanya email terakhir untuk kemudahan Login (kata sandi TIDAK pernah disimpan manual)
+    fun saveRememberedEmail(email: String) {
+        prefs.edit().putString(KEY_REMEMBERED_EMAIL, email.trim().lowercase()).apply()
+    }
+
+    fun getRememberedEmail(): String = prefs.getString(KEY_REMEMBERED_EMAIL, "") ?: ""
+
+    fun clearRememberedEmail() {
+        prefs.edit().remove(KEY_REMEMBERED_EMAIL).apply()
     }
 
     companion object {
@@ -71,5 +89,6 @@ class TokenManager(context: Context) {
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_USER_EMAIL = "user_email"
         private const val KEY_USER_ROLE = "user_role"
+        private const val KEY_REMEMBERED_EMAIL = "remembered_email"
     }
 }
