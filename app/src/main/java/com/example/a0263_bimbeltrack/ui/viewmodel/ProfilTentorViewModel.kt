@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.a0263_bimbeltrack.data.model.ProfilTentor
 import com.example.a0263_bimbeltrack.domain.repository.ProfilTentorRepositoryContract
+import com.example.a0263_bimbeltrack.domain.validator.ProfilTentorValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,10 +46,16 @@ class ProfilTentorViewModel(
         jadwalKetersediaan: String,
         kontakTelepon: String
     ) {
-        if (gelarAkademik.isBlank() || keahlianMapel.isBlank() || jadwalKetersediaan.isBlank() || kontakTelepon.isBlank()) {
+        val validationError = ProfilTentorValidator.validateFormattedAll(
+            gelarAkademik = gelarAkademik,
+            keahlianMapel = keahlianMapel,
+            jadwalKetersediaan = jadwalKetersediaan,
+            kontakTelepon = kontakTelepon
+        )
+        if (validationError != null) {
             _uiState.update {
                 it.copy(
-                    errorMessage = "Seluruh kolom profil tentor wajib diisi.",
+                    errorMessage = validationError,
                     successMessage = null
                 )
             }
@@ -57,7 +64,12 @@ class ProfilTentorViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, successMessage = null) }
-            repository.upsertProfil(gelarAkademik, keahlianMapel, jadwalKetersediaan, kontakTelepon).fold(
+            repository.upsertProfil(
+                gelarAkademik.trim(),
+                keahlianMapel.trim(),
+                jadwalKetersediaan.trim(),
+                kontakTelepon.trim()
+            ).fold(
                 onSuccess = { saved ->
                     _uiState.update {
                         it.copy(
@@ -72,6 +84,14 @@ class ProfilTentorViewModel(
                 }
             )
         }
+    }
+
+    fun showValidationError(message: String) {
+        _uiState.update { it.copy(errorMessage = message, successMessage = null) }
+    }
+
+    fun clearMessages() {
+        _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
 
     class Factory(private val repository: ProfilTentorRepositoryContract) : ViewModelProvider.Factory {

@@ -12,6 +12,7 @@ data class ProfilTentor(
     val userId: Int = 0,
     @SerializedName("nama_lengkap")
     val namaLengkap: String = "",
+    val email: String? = null,
     @SerializedName("gelar_akademik")
     val gelarAkademik: String = "",
     @SerializedName("keahlian_mapel")
