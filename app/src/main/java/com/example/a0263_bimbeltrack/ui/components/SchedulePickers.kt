@@ -22,18 +22,22 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.a0263_bimbeltrack.domain.validator.JadwalValidator
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -90,14 +94,29 @@ fun PickerSelectorField(
     }
 }
 
-// Dialog pemilih tanggal Material 3 yang menghasilkan format YYYY-MM-DD sesuai backend
+// Dialog pemilih tanggal Material 3 yang mengunci minDate = hari ini & maxDate = +90 hari (format YYYY-MM-DD)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BimbelDatePickerDialog(
     onDateSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val datePickerState = rememberDatePickerState()
+    val today = remember { LocalDate.now() }
+    val maxDate = remember { today.plusDays(JadwalValidator.MAX_BOOKING_DAYS_AHEAD) }
+    val datePickerState = rememberDatePickerState(
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val date = Instant.ofEpochMilli(utcTimeMillis)
+                    .atZone(ZoneId.of("UTC"))
+                    .toLocalDate()
+                return !date.isBefore(today) && !date.isAfter(maxDate)
+            }
+
+            override fun isSelectableYear(year: Int): Boolean {
+                return year in today.year..maxDate.year
+            }
+        }
+    )
 
     DatePickerDialog(
         onDismissRequest = onDismiss,

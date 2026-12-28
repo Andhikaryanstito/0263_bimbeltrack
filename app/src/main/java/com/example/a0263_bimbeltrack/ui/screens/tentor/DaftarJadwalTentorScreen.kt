@@ -3,6 +3,8 @@ package com.example.a0263_bimbeltrack.ui.screens.tentor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
@@ -25,6 +30,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,8 +51,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
+import com.example.a0263_bimbeltrack.domain.util.IdentityFormatter
+import com.example.a0263_bimbeltrack.domain.validator.JadwalValidator
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.EmptyStateView
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
@@ -61,7 +71,7 @@ private enum class TentorJadwalAction {
 }
 
 // Layar Jadwal Masuk Tentor dengan pencarian nama Siswa, kartu putih lembut, dan dialog aksi
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DaftarJadwalTentorScreen(
     uiState: JadwalUiState,
@@ -72,7 +82,13 @@ fun DaftarJadwalTentorScreen(
     onBackClick: () -> Unit
 ) {
     var searchQuery by rememberSaveable { mutableStateOf(uiState.searchQuery) }
+    var selectedStatus by rememberSaveable { mutableStateOf("Semua") }
     var selectedAction by remember { mutableStateOf<Pair<JadwalSesi, TentorJadwalAction>?>(null) }
+
+    val displayedList = remember(uiState.jadwalList, selectedStatus) {
+        val sorted = JadwalValidator.sortPrioritas(uiState.jadwalList)
+        if (selectedStatus == "Semua") sorted else sorted.filter { it.statusSesi == selectedStatus }
+    }
 
     LaunchedEffect(Unit) {
         onLoadJadwal(searchQuery)
@@ -150,10 +166,22 @@ fun DaftarJadwalTentorScreen(
             ) {
                 OutlinedTextField(
                     value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text("Cari nama Siswa...") },
+                    onValueChange = { searchQuery = it.replace("\n", "") },
+                    placeholder = { Text("Cari nama, email Siswa, atau program...") },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = {
+                                searchQuery = ""
+                                onLoadJadwal("")
+                            }) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian")
+                            }
+                        }
+                    },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onLoadJadwal(searchQuery) }),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f)
                 )
@@ -166,6 +194,20 @@ fun DaftarJadwalTentorScreen(
                 }
             }
 
+            // Filter Chips berdasarkan 5 status exact SRS
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                (listOf("Semua") + JadwalValidator.STATUS_OPTIONS).forEach { status ->
+                    FilterChip(
+                        selected = selectedStatus == status,
+                        onClick = { selectedStatus = status },
+                        label = { Text(status) }
+                    )
+                }
+            }
+
             if (!uiState.successMessage.isNullOrBlank()) {
                 MessageBanner(message = uiState.successMessage, type = BannerType.SUCCESS)
             }
@@ -175,15 +217,16 @@ fun DaftarJadwalTentorScreen(
 
             if (uiState.isLoading) {
                 LoadingView(message = "Memuat daftar jadwal masuk...")
-            } else if (uiState.jadwalList.isEmpty()) {
+            } else if (displayedList.isEmpty()) {
                 EmptyStateView(
-                    message = "Belum ada jadwal masuk pada program Anda atau nama Siswa tidak ditemukan."
+                    message = "Belum ada jadwal masuk yang sesuai dengan filter atau kata kunci."
                 )
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(uiState.jadwalList, key = { it.id }) { jadwal ->
+                    items(displayedList, key = { it.id }) { jadwal ->
                         val canConfirm = jadwal.statusSesi == "Menunggu" && !jadwal.isExpired
-                        val canCancel = jadwal.statusSesi == "Terjadwal"
+                        val canCancel = jadwal.statusSesi == "Terjadwal" && !jadwal.hasEnded
+                        val canEvaluate = jadwal.statusSesi == "Terjadwal" && jadwal.hasEnded
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -222,10 +265,24 @@ fun DaftarJadwalTentorScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Siswa: ${jadwal.namaSiswa ?: "Siswa #${jadwal.siswaId}"}",
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    Column {
+                                        Text(
+                                            text = "${jadwal.namaSiswa ?: "Siswa"} • ${IdentityFormatter.formatSiswaCode(jadwal.siswaId)}",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        if (!jadwal.emailSiswa.isNullOrBlank()) {
+                                            Text(
+                                                text = jadwal.emailSiswa,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
                                 }
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -265,19 +322,30 @@ fun DaftarJadwalTentorScreen(
                                     }
                                 }
 
-                                if (canCancel) {
+                                if (canEvaluate || canCancel) {
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(
-                                            onClick = { onCatatEvaluasiClick(jadwal.id) },
-                                            shape = RoundedCornerShape(12.dp)
-                                        ) {
-                                            Text("Catat Evaluasi")
+                                        if (canEvaluate) {
+                                            Button(
+                                                onClick = { onCatatEvaluasiClick(jadwal.id) },
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Text("Catat Evaluasi")
+                                            }
+                                        } else {
+                                            Text(
+                                                text = "Evaluasi terbuka setelah jam selesai",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.align(Alignment.CenterVertically)
+                                            )
                                         }
-                                        TextButton(onClick = {
-                                            selectedAction = jadwal to TentorJadwalAction.BATALKAN
-                                        }) {
-                                            Text("Batalkan Sesi", color = MaterialTheme.colorScheme.error)
+                                        if (canCancel) {
+                                            TextButton(onClick = {
+                                                selectedAction = jadwal to TentorJadwalAction.BATALKAN
+                                            }) {
+                                                Text("Batalkan Sesi", color = MaterialTheme.colorScheme.error)
+                                            }
                                         }
                                     }
                                 }

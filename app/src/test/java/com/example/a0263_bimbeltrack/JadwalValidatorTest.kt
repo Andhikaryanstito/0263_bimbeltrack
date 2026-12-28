@@ -70,4 +70,27 @@ class JadwalValidatorTest {
         )
         assertNotNull(error)
     }
+
+    @Test
+    fun tanggalLebihDari90Hari_ditolak() {
+        val error = JadwalValidator.validate(
+            tanggal = "2027-04-01",
+            jamMulai = "15:00",
+            jamSelesai = "16:00",
+            metodeBelajar = "Online",
+            now = fixedNow
+        )
+        assertNotNull(error)
+    }
+
+    @Test
+    fun sortPrioritas_menungguAktifDiAtas() {
+        val list = listOf(
+            com.example.a0263_bimbeltrack.data.model.JadwalSesi(id = 1, tanggal = "2026-12-24", jamMulai = "10:00", statusSesi = "Selesai"),
+            com.example.a0263_bimbeltrack.data.model.JadwalSesi(id = 2, tanggal = "2026-12-27", jamMulai = "15:00", statusSesi = "Terjadwal"),
+            com.example.a0263_bimbeltrack.data.model.JadwalSesi(id = 3, tanggal = "2026-12-28", jamMulai = "09:00", statusSesi = "Menunggu", isExpired = false)
+        )
+        val sorted = JadwalValidator.sortPrioritas(list)
+        org.junit.Assert.assertEquals(listOf(3, 2, 1), sorted.map { it.id })
+    }
 }

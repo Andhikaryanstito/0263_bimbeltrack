@@ -3,6 +3,8 @@ package com.example.a0263_bimbeltrack.ui.screens.siswa
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,12 +41,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
+import com.example.a0263_bimbeltrack.domain.util.IdentityFormatter
+import com.example.a0263_bimbeltrack.domain.validator.JadwalValidator
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.EmptyStateView
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
@@ -52,7 +59,7 @@ import com.example.a0263_bimbeltrack.ui.components.StatusSesiBadge
 import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalUiState
 
 // Layar Daftar Jadwal Siswa dengan tampilan kartu putih bersih, ikon, badge 5 status, dan dialog batal
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DaftarJadwalSiswaScreen(
     uiState: JadwalUiState,
@@ -62,6 +69,12 @@ fun DaftarJadwalSiswaScreen(
     onBackClick: () -> Unit
 ) {
     var pendingCancelJadwal by remember { mutableStateOf<JadwalSesi?>(null) }
+    var selectedStatus by rememberSaveable { mutableStateOf("Semua") }
+
+    val displayedList = remember(uiState.jadwalList, selectedStatus) {
+        val sorted = JadwalValidator.sortPrioritas(uiState.jadwalList)
+        if (selectedStatus == "Semua") sorted else sorted.filter { it.statusSesi == selectedStatus }
+    }
 
     LaunchedEffect(Unit) {
         onLoadJadwal()
@@ -127,17 +140,31 @@ fun DaftarJadwalSiswaScreen(
                 MessageBanner(message = uiState.errorMessage, type = BannerType.ERROR)
             }
 
+            // Filter Chips berdasarkan 5 status exact SRS
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                (listOf("Semua") + JadwalValidator.STATUS_OPTIONS).forEach { status ->
+                    FilterChip(
+                        selected = selectedStatus == status,
+                        onClick = { selectedStatus = status },
+                        label = { Text(status) }
+                    )
+                }
+            }
+
             if (uiState.isLoading) {
                 LoadingView(message = "Memuat daftar jadwal sesi...")
-            } else if (uiState.jadwalList.isEmpty()) {
+            } else if (displayedList.isEmpty()) {
                 EmptyStateView(
-                    message = "Belum ada jadwal sesi yang dipesan. Pilih program dari Katalog untuk memesan sesi pertama Anda."
+                    message = "Belum ada jadwal sesi yang sesuai dengan filter saat ini."
                 )
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(uiState.jadwalList, key = { it.id }) { jadwal ->
+                    items(displayedList, key = { it.id }) { jadwal ->
                         val canModify = (jadwal.statusSesi == "Menunggu" && !jadwal.isExpired) ||
-                            jadwal.statusSesi == "Terjadwal"
+                            (jadwal.statusSesi == "Terjadwal" && !jadwal.hasEnded)
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -177,8 +204,14 @@ fun DaftarJadwalSiswaScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Tentor: ${jadwal.namaTentor ?: "-"}",
-                                        style = MaterialTheme.typography.bodyMedium
+                                        text = buildString {
+                                            append("Tentor: ${jadwal.namaTentor ?: "-"}")
+                                            if (!jadwal.gelarAkademik.isNullOrBlank()) append(" (${jadwal.gelarAkademik})")
+                                            if (jadwal.tentorId > 0) append(" • ${IdentityFormatter.formatTentorCode(jadwal.tentorId)}")
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
 

@@ -1,5 +1,6 @@
 package com.example.a0263_bimbeltrack.domain.validator
 
+import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -7,14 +8,17 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
 /**
- * Validasi lokal masukan jadwal sesi di sisi Android sebelum dikirim ke REST API (SRS REQ-22 & Bab 5.2).
+ * Validasi lokal masukan jadwal sesi di sisi Android sesuai SRS REQ-13, REQ-14, REQ-16.
  * Memastikan format tanggal/jam valid, jam selesai > jam mulai pada tanggal yang sama,
- * metode belajar sah, dan waktu mulai berada di masa depan.
+ * metode belajar sah, waktu mulai di masa depan, dan tanggal maksimal 90 hari ke depan.
  */
 object JadwalValidator {
     private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     private val validMetode = setOf("Tatap Muka", "Online")
+    const val MAX_BOOKING_DAYS_AHEAD = 90L
+
+    val STATUS_OPTIONS = listOf("Menunggu", "Terjadwal", "Ditolak", "Dibatalkan", "Selesai")
 
     fun validate(
         tanggal: String,
@@ -41,6 +45,14 @@ object JadwalValidator {
             return "Format tanggal harus YYYY-MM-DD (contoh: 2026-12-25)."
         }
 
+        if (parsedDate.isBefore(now.toLocalDate())) {
+            return "Tanggal jadwal tidak boleh di masa lampau."
+        }
+
+        if (parsedDate.isAfter(now.toLocalDate().plusDays(MAX_BOOKING_DAYS_AHEAD))) {
+            return "Tanggal jadwal maksimal $MAX_BOOKING_DAYS_AHEAD hari ke depan."
+        }
+
         val parsedStart = try {
             LocalTime.parse(mulai, timeFormatter)
         } catch (_: DateTimeParseException) {
@@ -63,5 +75,18 @@ object JadwalValidator {
         }
 
         return null
+    }
+
+    // Mengurutkan jadwal: Menunggu aktif teratas, lalu Terjadwal terdekat, lalu riwayat/status final
+    fun sortPrioritas(list: List<JadwalSesi>): List<JadwalSesi> {
+        return list.sortedWith(
+            compareBy<JadwalSesi> {
+                when {
+                    it.statusSesi == "Menunggu" && !it.isExpired -> 0
+                    it.statusSesi == "Terjadwal" -> 1
+                    else -> 2
+                }
+            }.thenBy { it.tanggal }.thenBy { it.jamMulai }
+        )
     }
 }
