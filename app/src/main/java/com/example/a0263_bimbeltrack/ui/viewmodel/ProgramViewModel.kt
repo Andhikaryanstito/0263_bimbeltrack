@@ -23,6 +23,7 @@ data class ProgramUiState(
     val formSaved: Boolean = false
 )
 
+// ViewModel MVVM untuk katalog program Siswa serta operasi CRUDS program milik Tentor
 class ProgramViewModel(
     private val repository: ProgramRepositoryContract
 ) : ViewModel() {
@@ -30,6 +31,7 @@ class ProgramViewModel(
     private val _uiState = MutableStateFlow(ProgramUiState())
     val uiState: StateFlow<ProgramUiState> = _uiState.asStateFlow()
 
+    // Memuat katalog seluruh program untuk Siswa (mendukung pencarian kata kunci)
     fun loadCatalog(query: String = _uiState.value.searchQuery) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, searchQuery = query, errorMessage = null) }
@@ -44,6 +46,7 @@ class ProgramViewModel(
         }
     }
 
+    // Memuat daftar program milik Tentor yang sedang login (?mine=true)
     fun loadMyPrograms() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -58,6 +61,7 @@ class ProgramViewModel(
         }
     }
 
+    // Memuat detail 1 program beserta profil Tentor pengampunya
     fun loadProgramDetail(programId: Int) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, selectedProgram = null) }
@@ -72,6 +76,7 @@ class ProgramViewModel(
         }
     }
 
+    // Validasi lokal (judul, mapel linear profil, min. Rp 20.000/pertemuan) lalu simpan atau perbarui program
     fun saveProgram(
         editingProgramId: Int?,
         namaProgram: String,

@@ -11,10 +11,12 @@ import androidx.security.crypto.MasterKey
  */
 class TokenManager(context: Context) {
 
+    // Membuat kunci master AES-256 yang diamankan oleh Android Keystore perangkat
     private val masterKey: MasterKey = MasterKey.Builder(context.applicationContext)
         .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
         .build()
 
+    // SharedPreferences terenkripsi agar JWT & data sesi tidak tersimpan sebagai teks biasa
     private val prefs: SharedPreferences = EncryptedSharedPreferences.create(
         context.applicationContext,
         PREFS_FILE_NAME,
@@ -23,6 +25,7 @@ class TokenManager(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
+    // Menyimpan seluruh sesi login (Access Token, Refresh Token, dan identitas akun)
     fun saveSession(
         accessToken: String,
         refreshToken: String,
@@ -41,6 +44,7 @@ class TokenManager(context: Context) {
             .apply()
     }
 
+    // Memperbarui Access Token saja setelah proses auto-refresh berhasil
     fun updateAccessToken(accessToken: String) {
         prefs.edit().putString(KEY_ACCESS_TOKEN, accessToken).apply()
     }
@@ -57,8 +61,10 @@ class TokenManager(context: Context) {
 
     fun getUserRole(): String? = prefs.getString(KEY_USER_ROLE, null)
 
+    // Mengecek apakah sesi masih ada agar pengguna tidak perlu login ulang saat membuka aplikasi
     fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank() && !getUserRole().isNullOrBlank()
 
+    // Menghapus seluruh data sesi JWT saat Logout atau saat Refresh Token kedaluwarsa
     fun clearSession() {
         prefs.edit()
             .remove(KEY_ACCESS_TOKEN)

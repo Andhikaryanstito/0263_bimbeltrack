@@ -157,6 +157,7 @@ class AuthViewModel(
         }
     }
 
+    // Menghapus sesi di server & lokal lalu mereset state sambil mempertahankan email terakhir bila diaktifkan
     fun logout(onComplete: () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -167,14 +168,17 @@ class AuthViewModel(
         }
     }
 
+    // Menandai email hasil registrasi sudah disalin ke kolom Login agar tidak menimpa ketikan ulang
     fun consumePrefilledEmail() {
         _uiState.update { it.copy(prefilledEmail = null) }
     }
 
+    // Membersihkan pesan error/info sementara saat berpindah layar
     fun clearMessages() {
         _uiState.update { it.copy(errorMessage = null, infoMessage = null, registerSuccess = false) }
     }
 
+    // Factory untuk menyuntikkan AuthRepositoryContract ke dalam AuthViewModel
     class Factory(private val authRepository: AuthRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

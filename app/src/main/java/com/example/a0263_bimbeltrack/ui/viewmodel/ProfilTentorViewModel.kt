@@ -19,6 +19,7 @@ data class ProfilTentorUiState(
     val successMessage: String? = null
 )
 
+// ViewModel MVVM untuk memuat dan menyimpan (upsert) profil akademik serta ketersediaan mengajar Tentor
 class ProfilTentorViewModel(
     private val repository: ProfilTentorRepositoryContract
 ) : ViewModel() {
@@ -26,6 +27,7 @@ class ProfilTentorViewModel(
     private val _uiState = MutableStateFlow(ProfilTentorUiState())
     val uiState: StateFlow<ProfilTentorUiState> = _uiState.asStateFlow()
 
+    // Mengambil profil mengajar Tentor yang sedang login (null jika belum pernah dilengkapi)
     fun loadProfil() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, successMessage = null) }
@@ -40,6 +42,7 @@ class ProfilTentorViewModel(
         }
     }
 
+    // Validasi gelar, linearitas mapel, jadwal ketersediaan, & nomor WA sebelum dikirim ke backend
     fun saveProfil(
         gelarAkademik: String,
         keahlianMapel: String,
