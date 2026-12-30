@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.LaporanUiState
 
 // Layar Siswa untuk melihat ringkasan, mengunduh, dan membuka kembali Laporan Perkembangan Belajar PDF (SRS REQ-19 & REQ-21)
@@ -60,6 +61,8 @@ fun LaporanPdfSiswaScreen(
     onOpenPdf: (Uri) -> Unit,
     onBackClick: () -> Unit
 ) {
+    StatusBarIconStyle(darkIcons = true)
+
     LaunchedEffect(Unit) {
         onLoadPreview()
     }
@@ -100,7 +103,7 @@ fun LaporanPdfSiswaScreen(
                     .clip(RoundedCornerShape(20.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF1E3A8A), Color(0xFF2563EB))
+                            colors = listOf(Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF0D9488))
                         )
                     )
                     .padding(20.dp)

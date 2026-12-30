@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,6 +60,7 @@ import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.theme.IndigoDeep
 import com.example.a0263_bimbeltrack.ui.theme.SkyBlueAccent
 import com.example.a0263_bimbeltrack.ui.theme.TealPrimary
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthUiState
 
 // Layar Pendaftaran Akun Baru dengan validasi ketat dan Konfirmasi Kata Sandi (tidak disimpan ke DB)
@@ -82,11 +84,15 @@ fun RegisterScreen(
     var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
     var selectedRole by rememberSaveable { mutableStateOf("siswa") }
 
+    // Header Register gelap -> gunakan ikon status bar putih agar terbaca jelas
+    StatusBarIconStyle(darkIcons = false)
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
+                .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
             // Header gradasi lembut untuk registrasi akun baru

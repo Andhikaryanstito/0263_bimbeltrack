@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +23,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
+import com.example.a0263_bimbeltrack.ui.theme.IceBlueContainer
+import com.example.a0263_bimbeltrack.ui.theme.IndigoPrimary
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.EvaluasiUiState
 
 // Layar Form Presensi & Evaluasi dengan kartu bersih, ikon navigasi, dan logika Hadir/Izin/Alpa
@@ -75,6 +80,8 @@ fun FormEvaluasiScreen(
         }
     }
 
+    StatusBarIconStyle(darkIcons = true)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -98,6 +105,7 @@ fun FormEvaluasiScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -131,6 +139,10 @@ fun FormEvaluasiScreen(
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val chipColors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = IceBlueContainer,
+                            selectedLabelColor = IndigoPrimary
+                        )
                         listOf("Hadir", "Izin", "Alpa").forEach { option ->
                             FilterChip(
                                 selected = statusKehadiran == option,
@@ -141,6 +153,7 @@ fun FormEvaluasiScreen(
                                     }
                                 },
                                 label = { Text(option) },
+                                colors = chipColors,
                                 enabled = !uiState.isLoading
                             )
                         }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +50,7 @@ import com.example.a0263_bimbeltrack.domain.validator.ProfilTentorValidator
 import com.example.a0263_bimbeltrack.domain.validator.ProgramValidator
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramUiState
 
 // Layar Tambah & Ubah Program Bimbel dengan dropdown Mapel dari Profil Tentor, Jenjang readOnly, dan validasi ketat
@@ -115,6 +117,8 @@ fun FormProgramScreen(
         }
     }
 
+    StatusBarIconStyle(darkIcons = true)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -138,6 +142,7 @@ fun FormProgramScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -285,6 +290,13 @@ fun FormProgramScreen(
                     )
 
                     val formattedBiaya = ProgramValidator.formatThousands(biayaDigits)
+                    val parsedSesiHint = jumlahSesi.filter { it.isDigit() }.toIntOrNull()?.takeIf { it > 0 }
+                    val parsedBiayaHint = biayaDigits.filter { it.isDigit() }.toLongOrNull()?.takeIf { it > 0L }
+                    val perSesiText = if (parsedSesiHint != null && parsedBiayaHint != null) {
+                        " • Rp ${ProgramValidator.formatThousands((parsedBiayaHint / parsedSesiHint).toString())}/pertemuan"
+                    } else {
+                        ""
+                    }
                     OutlinedTextField(
                         value = biayaDigits,
                         onValueChange = { input ->
@@ -295,9 +307,9 @@ fun FormProgramScreen(
                         supportingText = {
                             Text(
                                 if (formattedBiaya.isNotEmpty()) {
-                                    "Rp $formattedBiaya (batas Rp 10.000 - Rp 10.000.000)"
+                                    "Rp $formattedBiaya$perSesiText (min. Rp 20.000/pertemuan)"
                                 } else {
-                                    "Angka saja, batas Rp 10.000 - Rp 10.000.000"
+                                    "Angka saja, min. Rp 20.000/pertemuan (maks. Rp 10.000.000)"
                                 }
                             )
                         },

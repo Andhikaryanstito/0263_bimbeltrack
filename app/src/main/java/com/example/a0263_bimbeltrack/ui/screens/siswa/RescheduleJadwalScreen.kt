@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +46,13 @@ import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.BimbelDatePickerDialog
 import com.example.a0263_bimbeltrack.ui.components.BimbelTimePickerDialog
+import com.example.a0263_bimbeltrack.ui.components.DurationQuickChips
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.components.PickerSelectorField
+import com.example.a0263_bimbeltrack.ui.components.SlotAvailabilityPanel
+import com.example.a0263_bimbeltrack.ui.theme.IceBlueContainer
+import com.example.a0263_bimbeltrack.ui.theme.IndigoPrimary
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.JadwalUiState
 
 // Layar Reschedule Jadwal dengan pemilih Kalender dan Jam Material 3 yang praktis
@@ -55,6 +62,7 @@ fun RescheduleJadwalScreen(
     jadwalId: Int,
     initialJadwal: JadwalSesi?,
     uiState: JadwalUiState,
+    onLoadBookedSlots: (tentorId: Int, tanggal: String, excludeJadwalId: Int) -> Unit = { _, _, _ -> },
     onSubmitReschedule: (
         jadwalId: Int,
         tanggal: String,
@@ -77,6 +85,14 @@ fun RescheduleJadwalScreen(
     LaunchedEffect(uiState.actionCompleted) {
         if (uiState.actionCompleted) {
             onRescheduleSuccess()
+        }
+    }
+
+    // Muat slot jam terisi pada tanggal baru (kecualikan jadwal milik diri sendiri yang sedang diubah)
+    LaunchedEffect(initialJadwal?.tentorId, tanggal, jadwalId) {
+        val tId = initialJadwal?.tentorId ?: 0
+        if (tId > 0 && tanggal.isNotBlank()) {
+            onLoadBookedSlots(tId, tanggal, jadwalId)
         }
     }
 
@@ -105,6 +121,8 @@ fun RescheduleJadwalScreen(
         )
     }
 
+    StatusBarIconStyle(darkIcons = true)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -123,12 +141,19 @@ fun RescheduleJadwalScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            val infoText = buildString {
+                append("Perubahan waktu atau metode belajar akan mengembalikan status jadwal menjadi Menunggu persetujuan ulang Tentor.")
+                if (!initialJadwal?.jadwalKetersediaan.isNullOrBlank()) {
+                    append("\nKetersediaan Tentor: ${initialJadwal?.jadwalKetersediaan}")
+                }
+            }
             MessageBanner(
-                message = "Perubahan waktu atau metode belajar akan mengembalikan status jadwal menjadi Menunggu persetujuan ulang Tentor.",
+                message = infoText,
                 type = BannerType.INFO
             )
 
@@ -161,6 +186,14 @@ fun RescheduleJadwalScreen(
                         onClick = { showDatePicker = true }
                     )
 
+                    SlotAvailabilityPanel(
+                        tanggal = tanggal,
+                        jadwalKetersediaan = initialJadwal?.jadwalKetersediaan,
+                        bookedSlots = uiState.bookedSlots,
+                        isLoading = uiState.isLoadingSlots,
+                        onPickFreeStart = { start -> jamMulai = start }
+                    )
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -186,21 +219,40 @@ fun RescheduleJadwalScreen(
                     }
 
                     Text(
+                        text = "Durasi cepat (kelipatan 30 menit, maks. 3 jam):",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    DurationQuickChips(
+                        jamMulai = jamMulai,
+                        jamSelesai = jamSelesai,
+                        enabled = !uiState.isLoading,
+                        onSelectEndTime = { end -> jamSelesai = end }
+                    )
+
+                    Text(
                         text = "Metode Belajar:",
                         style = MaterialTheme.typography.labelLarge
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val chipColors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = IceBlueContainer,
+                            selectedLabelColor = IndigoPrimary
+                        )
                         FilterChip(
                             selected = metodeBelajar == "Online",
                             onClick = { metodeBelajar = "Online" },
                             label = { Text("Online") },
+                            colors = chipColors,
                             enabled = !uiState.isLoading
                         )
                         FilterChip(
                             selected = metodeBelajar == "Tatap Muka",
                             onClick = { metodeBelajar = "Tatap Muka" },
                             label = { Text("Tatap Muka") },
+                            colors = chipColors,
                             enabled = !uiState.isLoading
                         )
                     }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -58,7 +59,8 @@ import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.theme.IndigoDeep
 import com.example.a0263_bimbeltrack.ui.theme.SkyBlueAccent
-import com.example.a0263_bimbeltrack.ui.theme.SkyBlueSoft
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
+import com.example.a0263_bimbeltrack.ui.theme.TealPrimary
 import com.example.a0263_bimbeltrack.ui.viewmodel.AuthUiState
 
 // Layar Masuk (Login) dengan pre-fill email pasca-register dan opsi ingat email (sandi aman via JWT & Android Autofill)
@@ -83,11 +85,15 @@ fun LoginScreen(
         }
     }
 
+    // Header Login gelap -> gunakan ikon status bar putih agar terbaca jelas
+    StatusBarIconStyle(darkIcons = false)
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
+                .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
             // Bagian atas bergradasi biru lembut dengan ikon logo BimbelTrack
@@ -97,7 +103,7 @@ fun LoginScreen(
                     .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(IndigoDeep, SkyBlueAccent, SkyBlueSoft)
+                            colors = listOf(IndigoDeep, SkyBlueAccent, TealPrimary)
                         )
                     )
                     .statusBarsPadding()

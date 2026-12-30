@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.LaporanUiState
 
 // Layar Tentor untuk melihat ringkasan, mengunduh, dan membuka Laporan Rekapitulasi Mengajar PDF (SRS REQ-20 & REQ-21)
@@ -60,6 +61,8 @@ fun LaporanPdfTentorScreen(
     onOpenPdf: (Uri) -> Unit,
     onBackClick: () -> Unit
 ) {
+    StatusBarIconStyle(darkIcons = true)
+
     LaunchedEffect(Unit) {
         onLoadPreview()
     }
@@ -93,14 +96,14 @@ fun LaporanPdfTentorScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Kartu header bergradasi lembut biru-teal untuk laporan Tentor
+            // Kartu header bergradasi terpadu Sculpted Sapphire untuk laporan Tentor
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(Color(0xFF1E3A8A), Color(0xFF0D9488))
+                            colors = listOf(Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF0D9488))
                         )
                     )
                     .padding(20.dp)

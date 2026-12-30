@@ -6,150 +6,153 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.a0263_bimbeltrack.domain.util.IdentityFormatter
 import com.example.a0263_bimbeltrack.domain.validator.ProgramValidator
 import com.example.a0263_bimbeltrack.ui.components.BannerType
+import com.example.a0263_bimbeltrack.ui.components.CompactSearchBarRow
 import com.example.a0263_bimbeltrack.ui.components.EmptyStateView
+import com.example.a0263_bimbeltrack.ui.components.FloatingPillBottomBar
 import com.example.a0263_bimbeltrack.ui.components.LoadingView
+import com.example.a0263_bimbeltrack.ui.components.MainNavTab
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
+import com.example.a0263_bimbeltrack.ui.components.SapphireBackdrop
 import com.example.a0263_bimbeltrack.ui.components.formatRupiah
+import com.example.a0263_bimbeltrack.ui.theme.IceBlueContainer
+import com.example.a0263_bimbeltrack.ui.theme.IndigoPrimary
+import com.example.a0263_bimbeltrack.ui.theme.InkDark
+import com.example.a0263_bimbeltrack.ui.theme.NavyPill
+import com.example.a0263_bimbeltrack.ui.theme.PureWhiteSurface
+import com.example.a0263_bimbeltrack.ui.theme.SlateMuted
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
+import com.example.a0263_bimbeltrack.ui.theme.SubtleBorder
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramUiState
 
-// Layar Katalog Program Siswa dengan pencarian modern, badge kategori, dan format Rupiah rapi
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+// Layar Katalog Program Siswa bergaya Sculpted Sapphire (Biru) dengan Search Bar 1 baris & Filter Jenjang
 @Composable
 fun KatalogProgramScreen(
     uiState: ProgramUiState,
+    jadwalBadgeCount: Int = 0,
     onLoadCatalog: (String) -> Unit,
     onProgramClick: (Int) -> Unit,
+    onSelectTab: (MainNavTab) -> Unit = {},
     onBackClick: () -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf(uiState.searchQuery) }
     var selectedJenjang by rememberSaveable { mutableStateOf("Semua") }
 
-    val filteredPrograms = if (selectedJenjang == "Semua") {
-        uiState.programs
-    } else {
-        uiState.programs.filter { it.jenjangPendidikan.equals(selectedJenjang, ignoreCase = true) }
+    StatusBarIconStyle(darkIcons = true)
+
+    val filteredPrograms = remember(uiState.programs, selectedJenjang) {
+        if (selectedJenjang == "Semua") uiState.programs
+        else uiState.programs.filter { it.jenjangPendidikan.equals(selectedJenjang, ignoreCase = true) }
     }
 
     LaunchedEffect(Unit) {
         onLoadCatalog(query)
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text("Katalog Program Bimbel", fontWeight = FontWeight.SemiBold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Kembali")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
+    SapphireBackdrop {
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+            FloatingPillBottomBar(
+                isTentor = false,
+                selectedTab = MainNavTab.PROGRAM,
+                jadwalBadgeCount = jadwalBadgeCount,
+                onSelectTab = onSelectTab
             )
         }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp),
+                .statusBarsPadding()
+                .padding(bottom = innerPadding.calculateBottomPadding())
+                .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it.replace("\n", "") },
-                    placeholder = { Text("Cari program, mapel, atau Tentor...") },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = {
-                                query = ""
-                                onLoadCatalog("")
-                            }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onLoadCatalog(query) }),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.weight(1f)
+            Column {
+                Text(
+                    text = "${filteredPrograms.size} program tersedia",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = SlateMuted
                 )
-                Button(
-                    onClick = { onLoadCatalog(query) },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.height(54.dp)
-                ) {
-                    Text("Cari")
-                }
+                Text(
+                    text = "Katalog Program",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = InkDark
+                )
             }
 
-            // Filter Chips jenjang pendidikan
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                (listOf("Semua") + ProgramValidator.JENJANG_OPTIONS).forEach { jenjang ->
+            CompactSearchBarRow(
+                query = query,
+                placeholder = "Cari program, mapel, Tentor...",
+                onQueryChange = { query = it },
+                onSearch = { onLoadCatalog(query) },
+                onClear = {
+                    query = ""
+                    onLoadCatalog("")
+                }
+            )
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(listOf("Semua") + ProgramValidator.JENJANG_OPTIONS) { jenjang ->
+                    val selected = selectedJenjang == jenjang
                     FilterChip(
-                        selected = selectedJenjang == jenjang,
+                        selected = selected,
                         onClick = { selectedJenjang = jenjang },
-                        label = { Text(jenjang) }
+                        label = { Text(jenjang, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = NavyPill,
+                            selectedLabelColor = Color.White,
+                            containerColor = PureWhiteSurface,
+                            labelColor = SlateMuted
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selected,
+                            borderColor = SubtleBorder
+                        )
                     )
                 }
             }
@@ -165,16 +168,19 @@ fun KatalogProgramScreen(
                     message = "Program bimbingan belum tersedia atau tidak cocok dengan filter/kata kunci."
                 )
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 12.dp)
+                ) {
                     items(filteredPrograms, key = { it.id }) { program ->
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onProgramClick(program.id) },
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = PureWhiteSurface),
                             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            border = BorderStroke(1.dp, SubtleBorder)
                         ) {
                             Column(
                                 modifier = Modifier.padding(16.dp),
@@ -186,29 +192,33 @@ fun KatalogProgramScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.primaryContainer
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = IceBlueContainer
                                     ) {
                                         Text(
                                             text = "${program.kategoriMapel} • ${program.jenjangPendidikan}",
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            fontWeight = FontWeight.SemiBold
+                                            color = IndigoPrimary,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     Text(
-                                        text = formatRupiah(program.biaya),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.secondary,
-                                        fontWeight = FontWeight.Bold
+                                        text = "Est. ${program.jumlahSesi} Pertemuan",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = SlateMuted
                                     )
                                 }
 
                                 Text(
                                     text = program.namaProgram,
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    color = InkDark,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
 
                                 Row(
@@ -216,18 +226,21 @@ fun KatalogProgramScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
                                         Box(
                                             modifier = Modifier
                                                 .size(26.dp)
                                                 .clip(RoundedCornerShape(8.dp))
-                                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                                                .background(IceBlueContainer),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Person,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = IndigoPrimary,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
@@ -235,15 +248,17 @@ fun KatalogProgramScreen(
                                         Text(
                                             text = "${program.namaTentor ?: "-"} • ${program.gelarAkademik ?: "-"} • ${IdentityFormatter.formatTentorCode(program.tentorId)}",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = SlateMuted,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "${program.jumlahSesi} sesi",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = formatRupiah(program.biaya),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = IndigoPrimary,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -252,5 +267,6 @@ fun KatalogProgramScreen(
                 }
             }
         }
+    }
     }
 }

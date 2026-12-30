@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -56,6 +57,7 @@ import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.BimbelTimePickerDialog
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.components.PickerSelectorField
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProfilTentorUiState
 
 // Layar Profil & Ketersediaan Tentor dengan mode Lihat (Read-Only) vs Edit, linearitas Gelar <-> Mapel, dan Chips Hari + TimePicker
@@ -162,6 +164,8 @@ fun ProfilTentorScreen(
     val displayName = uiState.profil?.namaLengkap?.takeIf { it.isNotBlank() } ?: userName.ifBlank { "Tentor" }
     val displayCode = IdentityFormatter.formatTentorCode(uiState.profil?.id ?: userId)
 
+    StatusBarIconStyle(darkIcons = true)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -180,6 +184,7 @@ fun ProfilTentorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
                 .padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)

@@ -48,6 +48,8 @@ import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.components.formatRupiah
 import com.example.a0263_bimbeltrack.ui.theme.IndigoDeep
 import com.example.a0263_bimbeltrack.ui.theme.SkyBlueAccent
+import com.example.a0263_bimbeltrack.ui.theme.StatusBarIconStyle
+import com.example.a0263_bimbeltrack.ui.theme.TealPrimary
 import com.example.a0263_bimbeltrack.ui.viewmodel.ProgramUiState
 
 // Layar Detail Program & Profil Tentor dengan header gradasi lembut dan format Rupiah
@@ -60,6 +62,8 @@ fun DetailProgramScreen(
     onPesanSesiClick: (Int) -> Unit,
     onBackClick: () -> Unit
 ) {
+    StatusBarIconStyle(darkIcons = true)
+
     LaunchedEffect(programId) {
         onLoadDetail(programId)
     }
@@ -97,7 +101,7 @@ fun DetailProgramScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Brush.linearGradient(listOf(IndigoDeep, SkyBlueAccent)))
+                        .background(Brush.linearGradient(listOf(IndigoDeep, SkyBlueAccent, TealPrimary)))
                         .padding(20.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
