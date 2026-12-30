@@ -32,9 +32,17 @@ class ProgramValidatorTest {
 
     @Test
     fun validateProgram_rejectsInvalidPriceSessionsAndMapel() {
-        // Harga di bawah Rp 10.000 ditolak validasi aplikasi
+        // Harga per pertemuan < Rp 20.000 ditolak (contoh 10 pertemuan seharga Rp 10.000 = Rp 1.000/pertemuan)
         assertNotNull(
-            ProgramValidator.validate("Matematika Dasar", "Matematika", "SMA", "", "10", "5000")
+            ProgramValidator.validate("Matematika Dasar", "Matematika", "SMA", "", "10", "10000")
+        )
+        // Harga per pertemuan tepat Rp 20.000 diterima (contoh 10 pertemuan seharga Rp 200.000)
+        assertNull(
+            ProgramValidator.validate("Matematika Dasar", "Matematika", "SMA", "", "10", "200000")
+        )
+        // Harga di bawah Rp 20.000 ditolak validasi aplikasi
+        assertNotNull(
+            ProgramValidator.validate("Matematika Dasar", "Matematika", "SMA", "", "1", "15000")
         )
         // Harga di atas Rp 10.000.000 ditolak
         assertNotNull(

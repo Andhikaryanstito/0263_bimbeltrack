@@ -8,7 +8,8 @@ object ProgramValidator {
 
     const val MIN_SESI = 1
     const val MAX_SESI = 100
-    const val MIN_BIAYA = 10_000L
+    const val MIN_BIAYA = 20_000L
+    const val MIN_BIAYA_PER_SESI = 20_000L
     const val MAX_BIAYA = 10_000_000L
 
     // Format judul program ke Title Case sambil menjaga singkatan seperti SMA/UTBK
@@ -80,7 +81,12 @@ object ProgramValidator {
         }
         val biaya = biayaText.filter { it.isDigit() }.toLongOrNull()
         if (biaya == null || biaya !in MIN_BIAYA..MAX_BIAYA) {
-            return "Biaya program harus antara Rp 10.000 sampai Rp 10.000.000."
+            return "Biaya program harus antara Rp 20.000 sampai Rp 10.000.000."
+        }
+        val minTotalBiaya = sesi.toLong() * MIN_BIAYA_PER_SESI
+        if (biaya < minTotalBiaya) {
+            return "Biaya minimal Rp ${formatThousands(MIN_BIAYA_PER_SESI.toString())} per pertemuan " +
+                "(untuk $sesi pertemuan minimal Rp ${formatThousands(minTotalBiaya.toString())})."
         }
         return null
     }
