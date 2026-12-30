@@ -17,9 +17,11 @@ import com.example.a0263_bimbeltrack.data.model.RefreshTokenData
 import com.example.a0263_bimbeltrack.data.model.RefreshTokenRequest
 import com.example.a0263_bimbeltrack.data.model.RegisterRequest
 import com.example.a0263_bimbeltrack.data.model.RescheduleJadwalRequest
+import com.example.a0263_bimbeltrack.data.model.SlotTerisi
 import com.example.a0263_bimbeltrack.data.model.UpdateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.model.UpdateStatusJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.User
+import kotlinx.serialization.json.JsonElement
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
@@ -46,7 +48,7 @@ interface ApiService {
     fun refreshTokenSync(@Body request: RefreshTokenRequest): Call<ApiResponse<RefreshTokenData>>
 
     @POST(ApiEndpoints.LOGOUT)
-    suspend fun logout(): Response<ApiResponse<Unit>>
+    suspend fun logout(): Response<ApiResponse<JsonElement?>>
 
     // --- Profil Tentor ---
     @GET(ApiEndpoints.PROFIL_TENTOR)
@@ -75,11 +77,19 @@ interface ApiService {
     ): Response<ApiResponse<ProgramBimbel>>
 
     @DELETE("${ApiEndpoints.PROGRAMS}/{id}")
-    suspend fun deleteProgram(@Path("id") id: Int): Response<ApiResponse<Unit>>
+    suspend fun deleteProgram(@Path("id") id: Int): Response<ApiResponse<JsonElement?>>
 
     // --- Jadwal Sesi ---
     @GET(ApiEndpoints.JADWAL_SESI)
     suspend fun getJadwal(@Query("q") query: String? = null): Response<ApiResponse<List<JadwalSesi>>>
+
+    // Membaca slot jam aktif milik Tentor tanpa identitas Siswa lain (aman privasi)
+    @GET(ApiEndpoints.JADWAL_SLOT_TERISI)
+    suspend fun getSlotTerisi(
+        @Query("tentor_id") tentorId: Int,
+        @Query("tanggal") tanggal: String,
+        @Query("exclude_id") excludeId: Int? = null
+    ): Response<ApiResponse<List<SlotTerisi>>>
 
     @POST(ApiEndpoints.JADWAL_SESI)
     suspend fun createJadwal(@Body request: CreateJadwalRequest): Response<ApiResponse<JadwalSesi>>

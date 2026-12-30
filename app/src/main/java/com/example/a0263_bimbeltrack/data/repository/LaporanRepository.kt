@@ -7,8 +7,8 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.LaporanSiswaData
 import com.example.a0263_bimbeltrack.data.model.LaporanTentorData
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.data.remote.parseApiErrorMessage
 import com.example.a0263_bimbeltrack.domain.repository.LaporanRepositoryContract
-import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -18,7 +18,6 @@ class LaporanRepository(
     private val apiService: ApiService,
     private val pdfGenerator: PdfReportGenerator
 ) : LaporanRepositoryContract {
-    private val gson = Gson()
 
     // Mengambil data ringkasan dan riwayat laporan belajar Siswa dari server
     override suspend fun fetchLaporanSiswa(): Result<LaporanSiswaData> {
@@ -87,12 +86,6 @@ class LaporanRepository(
     // Membuka berkas PDF yang telah disimpan menggunakan aplikasi pembaca PDF
     override fun openPdf(uri: Uri): Result<Unit> = pdfGenerator.openPdf(uri)
 
-    private fun parseError(rawBody: String?, fallback: String): String {
-        if (rawBody.isNullOrBlank()) return fallback
-        return try {
-            gson.fromJson(rawBody, ApiResponse::class.java)?.message?.takeIf { it.isNotBlank() } ?: fallback
-        } catch (_: Exception) {
-            fallback
-        }
-    }
+    private fun parseError(rawBody: String?, fallback: String): String =
+        parseApiErrorMessage(rawBody, fallback)
 }

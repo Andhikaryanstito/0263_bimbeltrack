@@ -7,8 +7,8 @@ import com.example.a0263_bimbeltrack.data.model.LoginRequest
 import com.example.a0263_bimbeltrack.data.model.RegisterRequest
 import com.example.a0263_bimbeltrack.data.model.User
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.data.remote.parseApiErrorMessage
 import com.example.a0263_bimbeltrack.domain.repository.AuthRepositoryContract
-import com.google.gson.Gson
 import java.io.IOException
 
 /**
@@ -18,7 +18,6 @@ class AuthRepository(
     private val apiService: ApiService,
     private val tokenManager: TokenManager
 ) : AuthRepositoryContract {
-    private val gson = Gson()
 
     override suspend fun login(email: String, password: String): Result<AuthResponse> {
         return try {
@@ -109,13 +108,6 @@ class AuthRepository(
 
     override fun clearRememberedEmail() = tokenManager.clearRememberedEmail()
 
-    private fun parseErrorMessage(rawBody: String?, fallback: String): String {
-        if (rawBody.isNullOrBlank()) return fallback
-        return try {
-            val parsed = gson.fromJson(rawBody, ApiResponse::class.java)
-            parsed?.message?.takeIf { it.isNotBlank() } ?: fallback
-        } catch (_: Exception) {
-            fallback
-        }
-    }
+    private fun parseErrorMessage(rawBody: String?, fallback: String): String =
+        parseApiErrorMessage(rawBody, fallback)
 }

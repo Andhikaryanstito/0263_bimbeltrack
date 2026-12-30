@@ -1,106 +1,126 @@
 package com.example.a0263_bimbeltrack.data.model
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
- * Pembungkus respons JSON standar dan DTO permintaan ke backend REST API 0263_API_bimbeltrack.
+ * Pembungkus respons JSON standar dan DTO permintaan ke backend REST API 0263_API_bimbeltrack
+ * menggunakan Kotlinx Serialization (@Serializable).
  */
+@Serializable
 data class ApiResponse<T>(
-    val status: String,
+    val status: String = "",
     val message: String? = null,
     val data: T? = null
 )
 
+@Serializable
+data class ErrorResponse(
+    val status: String = "",
+    val message: String? = null
+)
+
+@Serializable
 data class RegisterRequest(
-    @SerializedName("nama_lengkap")
+    @SerialName("nama_lengkap")
     val namaLengkap: String,
     val email: String,
     val password: String,
     val role: String
 )
 
+@Serializable
 data class LoginRequest(
     val email: String,
     val password: String
 )
 
+@Serializable
 data class RefreshTokenRequest(
     val refreshToken: String
 )
 
+@Serializable
 data class RefreshTokenData(
     val accessToken: String
 )
 
+@Serializable
 data class ProfilTentorRequest(
-    @SerializedName("gelar_akademik")
+    @SerialName("gelar_akademik")
     val gelarAkademik: String,
-    @SerializedName("keahlian_mapel")
+    @SerialName("keahlian_mapel")
     val keahlianMapel: String,
-    @SerializedName("jadwal_ketersediaan")
+    @SerialName("jadwal_ketersediaan")
     val jadwalKetersediaan: String,
-    @SerializedName("kontak_telepon")
+    @SerialName("kontak_telepon")
     val kontakTelepon: String
 )
 
+@Serializable
 data class ProgramRequest(
-    @SerializedName("nama_program")
+    @SerialName("nama_program")
     val namaProgram: String,
-    @SerializedName("kategori_mapel")
+    @SerialName("kategori_mapel")
     val kategoriMapel: String,
-    @SerializedName("jenjang_pendidikan")
+    @SerialName("jenjang_pendidikan")
     val jenjangPendidikan: String,
     val deskripsi: String?,
-    @SerializedName("jumlah_sesi")
+    @SerialName("jumlah_sesi")
     val jumlahSesi: Int,
     val biaya: Double
 )
 
+@Serializable
 data class CreateJadwalRequest(
-    @SerializedName("program_id")
+    @SerialName("program_id")
     val programId: Int,
     val tanggal: String,
-    @SerializedName("jam_mulai")
+    @SerialName("jam_mulai")
     val jamMulai: String,
-    @SerializedName("jam_selesai")
+    @SerialName("jam_selesai")
     val jamSelesai: String,
-    @SerializedName("metode_belajar")
+    @SerialName("metode_belajar")
     val metodeBelajar: String
 )
 
+@Serializable
 data class RescheduleJadwalRequest(
     val tanggal: String,
-    @SerializedName("jam_mulai")
+    @SerialName("jam_mulai")
     val jamMulai: String,
-    @SerializedName("jam_selesai")
+    @SerialName("jam_selesai")
     val jamSelesai: String,
-    @SerializedName("metode_belajar")
+    @SerialName("metode_belajar")
     val metodeBelajar: String
 )
 
+@Serializable
 data class UpdateStatusJadwalRequest(
-    @SerializedName("status_sesi")
+    @SerialName("status_sesi")
     val statusSesi: String
 )
 
 // DTO permintaan untuk mencatat presensi dan evaluasi pertama kali oleh Tentor
+@Serializable
 data class CreateEvaluasiRequest(
-    @SerializedName("jadwal_sesi_id")
+    @SerialName("jadwal_sesi_id")
     val jadwalSesiId: Int,
-    @SerializedName("status_kehadiran")
+    @SerialName("status_kehadiran")
     val statusKehadiran: String,
-    @SerializedName("nilai_latihan")
+    @SerialName("nilai_latihan")
     val nilaiLatihan: Int?,
-    @SerializedName("catatan_evaluasi")
+    @SerialName("catatan_evaluasi")
     val catatanEvaluasi: String?
 )
 
 // DTO permintaan untuk memperbarui data evaluasi pada sesi yang sudah Selesai
+@Serializable
 data class UpdateEvaluasiRequest(
-    @SerializedName("status_kehadiran")
+    @SerialName("status_kehadiran")
     val statusKehadiran: String,
-    @SerializedName("nilai_latihan")
+    @SerialName("nilai_latihan")
     val nilaiLatihan: Int?,
-    @SerializedName("catatan_evaluasi")
+    @SerialName("catatan_evaluasi")
     val catatanEvaluasi: String?
 )

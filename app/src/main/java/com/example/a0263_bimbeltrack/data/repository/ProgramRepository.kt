@@ -4,8 +4,8 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.ProgramBimbel
 import com.example.a0263_bimbeltrack.data.model.ProgramRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.data.remote.parseApiErrorMessage
 import com.example.a0263_bimbeltrack.domain.repository.ProgramRepositoryContract
-import com.google.gson.Gson
 import java.io.IOException
 
 /**
@@ -14,7 +14,6 @@ import java.io.IOException
 class ProgramRepository(
     private val apiService: ApiService
 ) : ProgramRepositoryContract {
-    private val gson = Gson()
 
     override suspend fun getPrograms(query: String?, mine: Boolean?): Result<List<ProgramBimbel>> {
         return try {
@@ -100,12 +99,6 @@ class ProgramRepository(
         }
     }
 
-    private fun parseError(rawBody: String?, fallback: String): String {
-        if (rawBody.isNullOrBlank()) return fallback
-        return try {
-            gson.fromJson(rawBody, ApiResponse::class.java)?.message?.takeIf { it.isNotBlank() } ?: fallback
-        } catch (_: Exception) {
-            fallback
-        }
-    }
+    private fun parseError(rawBody: String?, fallback: String): String =
+        parseApiErrorMessage(rawBody, fallback)
 }

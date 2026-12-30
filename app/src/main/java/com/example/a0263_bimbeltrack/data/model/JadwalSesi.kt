@@ -1,46 +1,61 @@
 package com.example.a0263_bimbeltrack.data.model
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * Entitas 3: JadwalSesi
  * Menyimpan data pemesanan jadwal sesi privat 1-on-1 antara Siswa dan program milik Tentor.
  */
+@Serializable
 data class JadwalSesi(
     val id: Int = 0,
-    @SerializedName("program_id")
+    @SerialName("program_id")
     val programId: Int = 0,
-    @SerializedName("siswa_id")
+    @SerialName("siswa_id")
     val siswaId: Int = 0,
-    @SerializedName("tentor_id")
+    @SerialName("tentor_id")
     val tentorId: Int = 0,
     val tanggal: String = "",
-    @SerializedName("jam_mulai")
+    @SerialName("jam_mulai")
     val jamMulai: String = "",
-    @SerializedName("jam_selesai")
+    @SerialName("jam_selesai")
     val jamSelesai: String = "",
-    @SerializedName("metode_belajar")
+    @SerialName("metode_belajar")
     val metodeBelajar: String = "Online",      // "Tatap Muka" atau "Online"
-    @SerializedName("status_sesi")
+    @SerialName("status_sesi")
     val statusSesi: String = "Menunggu",       // "Menunggu", "Terjadwal", "Ditolak", "Dibatalkan", "Selesai"
-    @SerializedName("nama_program")
+    @SerialName("nama_program")
     val namaProgram: String? = null,
-    @SerializedName("kategori_mapel")
+    @SerialName("kategori_mapel")
     val kategoriMapel: String? = null,
-    @SerializedName("jenjang_pendidikan")
+    @SerialName("jenjang_pendidikan")
     val jenjangPendidikan: String? = null,
-    @SerializedName("nama_tentor")
+    @SerialName("nama_tentor")
     val namaTentor: String? = null,
-    @SerializedName("gelar_akademik")
+    @SerialName("gelar_akademik")
     val gelarAkademik: String? = null,
-    @SerializedName("keahlian_mapel")
+    @SerialName("keahlian_mapel")
     val keahlianMapel: String? = null,
-    @SerializedName("nama_siswa")
+    @SerialName("jadwal_ketersediaan")
+    val jadwalKetersediaan: String? = null,
+    @SerialName("nama_siswa")
     val namaSiswa: String? = null,
-    @SerializedName("email_siswa")
+    @SerialName("email_siswa")
     val emailSiswa: String? = null,
-    @SerializedName("is_expired")
+    @SerialName("is_expired")
     val isExpired: Boolean = false,
-    @SerializedName("has_ended")
+    @SerialName("has_ended")
     val hasEnded: Boolean = false
+)
+
+// Slot jam yang sudah terisi milik Tentor pada tanggal tertentu (tanpa identitas Siswa lain demi privasi)
+@Serializable
+data class SlotTerisi(
+    @SerialName("jam_mulai")
+    val jamMulai: String = "",
+    @SerialName("jam_selesai")
+    val jamSelesai: String = "",
+    @SerialName("status_sesi")
+    val statusSesi: String = "Terjadwal"
 )

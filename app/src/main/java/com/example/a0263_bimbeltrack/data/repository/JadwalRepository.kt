@@ -4,10 +4,11 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.CreateJadwalRequest
 import com.example.a0263_bimbeltrack.data.model.JadwalSesi
 import com.example.a0263_bimbeltrack.data.model.RescheduleJadwalRequest
+import com.example.a0263_bimbeltrack.data.model.SlotTerisi
 import com.example.a0263_bimbeltrack.data.model.UpdateStatusJadwalRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.data.remote.parseApiErrorMessage
 import com.example.a0263_bimbeltrack.domain.repository.JadwalRepositoryContract
-import com.google.gson.Gson
 import java.io.IOException
 
 /**
@@ -17,7 +18,6 @@ import java.io.IOException
 class JadwalRepository(
     private val apiService: ApiService
 ) : JadwalRepositoryContract {
-    private val gson = Gson()
 
     override suspend fun getJadwal(query: String?): Result<List<JadwalSesi>> {
         return try {
@@ -31,6 +31,26 @@ class JadwalRepository(
             Result.failure(Exception("Tidak dapat terhubung ke server. Periksa koneksi internet Anda."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Terjadi kesalahan saat memuat daftar jadwal."))
+        }
+    }
+
+    // Mengambil slot jam aktif milik Tentor pada tanggal terpilih tanpa identitas Siswa lain
+    override suspend fun getSlotTerisi(
+        tentorId: Int,
+        tanggal: String,
+        excludeId: Int?
+    ): Result<List<SlotTerisi>> {
+        return try {
+            val response = apiService.getSlotTerisi(tentorId, tanggal.trim(), excludeId)
+            if (response.isSuccessful) {
+                Result.success(response.body()?.data ?: emptyList())
+            } else {
+                Result.failure(Exception(parseError(response.errorBody()?.string(), "Gagal memuat slot jam Tentor.")))
+            }
+        } catch (_: IOException) {
+            Result.failure(Exception("Tidak dapat terhubung ke server. Periksa koneksi internet Anda."))
+        } catch (e: Exception) {
+            Result.failure(Exception(e.message ?: "Terjadi kesalahan saat memuat slot jadwal."))
         }
     }
 
@@ -133,12 +153,6 @@ class JadwalRepository(
         }
     }
 
-    private fun parseError(rawBody: String?, fallback: String): String {
-        if (rawBody.isNullOrBlank()) return fallback
-        return try {
-            gson.fromJson(rawBody, ApiResponse::class.java)?.message?.takeIf { it.isNotBlank() } ?: fallback
-        } catch (_: Exception) {
-            fallback
-        }
-    }
+    private fun parseError(rawBody: String?, fallback: String): String =
+        parseApiErrorMessage(rawBody, fallback)
 }

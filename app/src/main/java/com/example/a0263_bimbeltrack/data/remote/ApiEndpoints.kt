@@ -18,8 +18,9 @@ object ApiEndpoints {
     const val PROFIL_TENTOR = "tentor/profil"
     const val PROGRAMS = "programs"
 
-    // Jadwal Sesi (Pemesanan, Reschedule, Pembatalan, Konfirmasi)
+    // Jadwal Sesi (Pemesanan, Reschedule, Pembatalan, Konfirmasi, Slot Terisi)
     const val JADWAL_SESI = "jadwal"
+    const val JADWAL_SLOT_TERISI = "jadwal/slot-terisi"
     const val JADWAL_BATAL = "jadwal/{id}/batal"
     const val JADWAL_STATUS = "jadwal/{id}/status"
 

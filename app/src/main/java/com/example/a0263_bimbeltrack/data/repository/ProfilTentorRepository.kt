@@ -4,8 +4,8 @@ import com.example.a0263_bimbeltrack.data.model.ApiResponse
 import com.example.a0263_bimbeltrack.data.model.ProfilTentor
 import com.example.a0263_bimbeltrack.data.model.ProfilTentorRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.data.remote.parseApiErrorMessage
 import com.example.a0263_bimbeltrack.domain.repository.ProfilTentorRepositoryContract
-import com.google.gson.Gson
 import java.io.IOException
 
 /**
@@ -14,7 +14,6 @@ import java.io.IOException
 class ProfilTentorRepository(
     private val apiService: ApiService
 ) : ProfilTentorRepositoryContract {
-    private val gson = Gson()
 
     override suspend fun getProfil(): Result<ProfilTentor?> {
         return try {
@@ -63,12 +62,6 @@ class ProfilTentorRepository(
         }
     }
 
-    private fun parseError(rawBody: String?, fallback: String): String {
-        if (rawBody.isNullOrBlank()) return fallback
-        return try {
-            gson.fromJson(rawBody, ApiResponse::class.java)?.message?.takeIf { it.isNotBlank() } ?: fallback
-        } catch (_: Exception) {
-            fallback
-        }
-    }
+    private fun parseError(rawBody: String?, fallback: String): String =
+        parseApiErrorMessage(rawBody, fallback)
 }

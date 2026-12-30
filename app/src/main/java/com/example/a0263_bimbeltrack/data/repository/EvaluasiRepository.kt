@@ -5,15 +5,14 @@ import com.example.a0263_bimbeltrack.data.model.CatatanEvaluasi
 import com.example.a0263_bimbeltrack.data.model.CreateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.model.UpdateEvaluasiRequest
 import com.example.a0263_bimbeltrack.data.remote.ApiService
+import com.example.a0263_bimbeltrack.data.remote.parseApiErrorMessage
 import com.example.a0263_bimbeltrack.domain.repository.EvaluasiRepositoryContract
-import com.google.gson.Gson
 import java.io.IOException
 
 // Repository penghubung ViewModel dan REST API untuk presensi serta evaluasi belajar
 class EvaluasiRepository(
     private val apiService: ApiService
 ) : EvaluasiRepositoryContract {
-    private val gson = Gson()
 
     // Mengambil dan mencari daftar riwayat evaluasi sesuai peran akun pada JWT
     override suspend fun getEvaluasi(query: String?): Result<List<CatatanEvaluasi>> {
@@ -92,12 +91,6 @@ class EvaluasiRepository(
     }
 
     // Mengambil pesan error dari respons JSON backend jika request ditolak server
-    private fun parseError(rawBody: String?, fallback: String): String {
-        if (rawBody.isNullOrBlank()) return fallback
-        return try {
-            gson.fromJson(rawBody, ApiResponse::class.java)?.message?.takeIf { it.isNotBlank() } ?: fallback
-        } catch (_: Exception) {
-            fallback
-        }
-    }
+    private fun parseError(rawBody: String?, fallback: String): String =
+        parseApiErrorMessage(rawBody, fallback)
 }
