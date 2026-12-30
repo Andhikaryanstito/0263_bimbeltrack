@@ -2,6 +2,7 @@ package com.example.a0263_bimbeltrack.ui.screens.auth
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.a0263_bimbeltrack.ui.components.AuroraSilkWavesOverlay
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.theme.IndigoDeep
@@ -96,7 +98,7 @@ fun LoginScreen(
                 .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Bagian atas bergradasi biru lembut dengan ikon logo BimbelTrack
+            // Bagian atas bergradasi biru-teal dengan aksen Aurora Silk Waves & ikon logo BimbelTrack
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -106,18 +108,21 @@ fun LoginScreen(
                             colors = listOf(IndigoDeep, SkyBlueAccent, TealPrimary)
                         )
                     )
-                    .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 36.dp)
             ) {
+                AuroraSilkWavesOverlay(modifier = Modifier.matchParentSize())
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 36.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
                         modifier = Modifier
                             .size(68.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.18f)),
+                            .background(Color.White.copy(alpha = 0.16f))
+                            .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(

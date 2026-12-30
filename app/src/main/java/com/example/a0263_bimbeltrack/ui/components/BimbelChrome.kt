@@ -443,6 +443,112 @@ fun SapphireBackdrop(
     }
 }
 
+// Aksen Canvas Aurora Silk Waves (Header 1) untuk header gradasi Login & Register
+@Composable
+fun AuroraSilkWavesOverlay(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        // 1. Lengkungan lembut di sudut kiri atas sebagai kedalaman latar
+        val upperSweep = Path().apply {
+            moveTo(-w * 0.10f, 0f)
+            lineTo(w * 0.44f, 0f)
+            cubicTo(
+                w * 0.34f, h * 0.26f,
+                w * 0.14f, h * 0.48f,
+                -w * 0.10f, h * 0.62f
+            )
+            close()
+        }
+        drawPath(
+            path = upperSweep,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.085f),
+                    Color.White.copy(alpha = 0.015f)
+                ),
+                start = Offset(0f, 0f),
+                end = Offset(w * 0.42f, h * 0.55f)
+            )
+        )
+
+        // 2. Pita sutra utama (Aurora Silk Ribbon) melintas diagonal dari kiri bawah ke kanan atas
+        val mainSilkRibbon = Path().apply {
+            moveTo(-w * 0.08f, h * 0.58f)
+            cubicTo(
+                w * 0.24f, h * 0.40f,
+                w * 0.60f, h * 0.50f,
+                w * 1.08f, h * 0.12f
+            )
+            lineTo(w * 1.08f, h * 0.42f)
+            cubicTo(
+                w * 0.66f, h * 0.72f,
+                w * 0.28f, h * 0.62f,
+                -w * 0.08f, h * 0.84f
+            )
+            close()
+        }
+        drawPath(
+            path = mainSilkRibbon,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.03f),
+                    Color.White.copy(alpha = 0.115f),
+                    Color.White.copy(alpha = 0.045f)
+                ),
+                start = Offset(0f, h * 0.75f),
+                end = Offset(w, h * 0.20f)
+            )
+        )
+
+        // 3. Pita gelombang bawah pelengkap agar transisi ke kartu putih terasa mengalir
+        val lowerSilkWave = Path().apply {
+            moveTo(-w * 0.05f, h * 0.90f)
+            cubicTo(
+                w * 0.28f, h * 0.66f,
+                w * 0.70f, h * 0.80f,
+                w * 1.06f, h * 0.56f
+            )
+            lineTo(w * 1.06f, h * 1.04f)
+            lineTo(-w * 0.05f, h * 1.04f)
+            close()
+        }
+        drawPath(
+            path = lowerSilkWave,
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.075f),
+                    Color.Transparent
+                ),
+                startY = h * 0.58f,
+                endY = h * 1.04f
+            )
+        )
+
+        // 4. Garis puncak gelombang ultra-halus untuk kesan sutra presisi & serasi dengan Beranda
+        val crestLine = Path().apply {
+            moveTo(-w * 0.06f, h * 0.58f)
+            cubicTo(
+                w * 0.24f, h * 0.40f,
+                w * 0.60f, h * 0.50f,
+                w * 1.06f, h * 0.12f
+            )
+        }
+        drawPath(
+            path = crestLine,
+            brush = Brush.horizontalGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.0f),
+                    Color.White.copy(alpha = 0.18f),
+                    Color.White.copy(alpha = 0.08f)
+                )
+            ),
+            style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+        )
+    }
+}
+
 // Helper format tanggal ISO YYYY-MM-DD menjadi "29 Des 2026"
 fun formatTanggalPendek(isoDate: String): String {
     return try {

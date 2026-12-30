@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.a0263_bimbeltrack.ui.components.AuroraSilkWavesOverlay
 import com.example.a0263_bimbeltrack.ui.components.BannerType
 import com.example.a0263_bimbeltrack.ui.components.MessageBanner
 import com.example.a0263_bimbeltrack.ui.theme.IndigoDeep
@@ -95,7 +96,7 @@ fun RegisterScreen(
                 .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Header gradasi lembut untuk registrasi akun baru
+            // Header gradasi biru-teal dengan aksen Aurora Silk Waves untuk registrasi akun baru
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -105,10 +106,14 @@ fun RegisterScreen(
                             colors = listOf(IndigoDeep, SkyBlueAccent, TealPrimary)
                         )
                     )
-                    .statusBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 30.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                AuroraSilkWavesOverlay(modifier = Modifier.matchParentSize())
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 30.dp)
+                ) {
                     Text(
                         text = "Buat Akun BimbelTrack",
                         style = MaterialTheme.typography.headlineMedium,
