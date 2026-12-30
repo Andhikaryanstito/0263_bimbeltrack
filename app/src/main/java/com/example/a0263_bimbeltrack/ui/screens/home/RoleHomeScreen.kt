@@ -1,6 +1,7 @@
 package com.example.a0263_bimbeltrack.ui.screens.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,8 +52,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -348,29 +353,14 @@ fun RoleHomeScreen(
                 )
             }
 
-            // Hero Card Gradasi Terpadu Sculpted Sapphire dengan aksen lingkaran halus
+            // Hero Card Gradasi Biru-Teal dengan aksen Opsi 8: Luxury Precision Lines
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(colors = heroGradient))
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(130.dp)
-                        .align(Alignment.TopEnd)
-                        .offset(x = 34.dp, y = (-36).dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.12f))
-                )
-                Box(
-                    modifier = Modifier
-                        .size(76.dp)
-                        .align(Alignment.BottomStart)
-                        .offset(x = (-24).dp, y = 24.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
-                )
+                HeroPrecisionLinesOverlay(modifier = Modifier.matchParentSize())
                 Box(modifier = Modifier.padding(18.dp)) {
                 if (heroJadwal != null) {
                     val partnerLine = if (isTentor) {
@@ -998,5 +988,106 @@ private fun MiniStatTile(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+}
+
+// Dekorasi Canvas murni bergaya Opsi 8 (Luxury Precision Lines) pada Hero Card Beranda
+@Composable
+private fun HeroPrecisionLinesOverlay(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        // 1. Sorotan bidang kaca diagonal lembut dari kanan-atas menuju kanan-bawah
+        val beamPath = Path().apply {
+            moveTo(w * 0.48f, 0f)
+            lineTo(w * 0.86f, 0f)
+            lineTo(w * 1.04f, h)
+            lineTo(w * 0.68f, h)
+            close()
+        }
+        drawPath(
+            path = beamPath,
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.13f),
+                    Color.White.copy(alpha = 0.02f)
+                ),
+                start = Offset(w * 0.52f, 0f),
+                end = Offset(w * 0.96f, h)
+            )
+        )
+
+        // 2. Bidang prismatik tipis sekunder di sudut kanan atas
+        val secondaryBeam = Path().apply {
+            moveTo(w * 0.78f, 0f)
+            lineTo(w, 0f)
+            lineTo(w, h * 0.68f)
+            close()
+        }
+        drawPath(
+            path = secondaryBeam,
+            color = Color.White.copy(alpha = 0.06f)
+        )
+
+        // 3. Dua garis lengkung presisi tipis di sisi kanan
+        val arc1 = Path().apply {
+            moveTo(w * 0.56f, h * 0.95f)
+            quadraticTo(w * 0.78f, h * 0.22f, w * 1.05f, h * 0.18f)
+        }
+        drawPath(
+            path = arc1,
+            color = Color.White.copy(alpha = 0.22f),
+            style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+        )
+
+        val arc2 = Path().apply {
+            moveTo(w * 0.66f, h * 1.05f)
+            quadraticTo(w * 0.84f, h * 0.36f, w * 1.06f, h * 0.34f)
+        }
+        drawPath(
+            path = arc2,
+            color = Color.White.copy(alpha = 0.14f),
+            style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round)
+        )
+
+        // 4. Titik-titik presisi tipis (sparse dot grid) di sisi kanan
+        val cols = 5
+        val rows = 4
+        val startX = w * 0.72f
+        val startY = h * 0.26f
+        val gapX = 16.dp.toPx()
+        val gapY = 14.dp.toPx()
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val alpha = 0.08f + (c * 0.028f)
+                drawCircle(
+                    color = Color.White.copy(alpha = alpha),
+                    radius = 1.4.dp.toPx(),
+                    center = Offset(startX + c * gapX + (r * 4.dp.toPx()), startY + r * gapY)
+                )
+            }
+        }
+
+        // 5. Satu aksen sparkle 4-sudut kecil berkilau lembut di kanan atas
+        val sx = w * 0.77f
+        val sy = h * 0.26f
+        val sr = 6.dp.toPx()
+        val inner = sr * 0.28f
+        val starPath = Path().apply {
+            moveTo(sx, sy - sr)
+            lineTo(sx + inner, sy - inner)
+            lineTo(sx + sr, sy)
+            lineTo(sx + inner, sy + inner)
+            lineTo(sx, sy + sr)
+            lineTo(sx - inner, sy + inner)
+            lineTo(sx - sr, sy)
+            lineTo(sx - inner, sy - inner)
+            close()
+        }
+        drawPath(
+            path = starPath,
+            color = Color.White.copy(alpha = 0.55f)
+        )
     }
 }
