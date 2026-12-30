@@ -22,18 +22,18 @@ fun StatusSesiBadge(
     modifier: Modifier = Modifier
 ) {
     val displayLabel = if (statusSesi == "Menunggu" && isExpired) {
-        "Menunggu (Kedaluwarsa)"
+        "Kedaluwarsa"
     } else {
         statusSesi
     }
 
     val (bgColor, textColor) = when {
-        statusSesi == "Menunggu" && isExpired -> Color(0xFFE0E0E0) to Color(0xFF424242)
-        statusSesi == "Menunggu" -> Color(0xFFFFF3CD) to Color(0xFF856404)
-        statusSesi == "Terjadwal" -> Color(0xFFD1ECF1) to Color(0xFF0C5460)
-        statusSesi == "Selesai" -> Color(0xFFD4EDDA) to Color(0xFF155724)
-        statusSesi == "Ditolak" -> Color(0xFFF8D7DA) to Color(0xFF721C24)
-        statusSesi == "Dibatalkan" -> Color(0xFFEEEEEE) to Color(0xFF616161)
+        statusSesi == "Menunggu" && isExpired -> Color(0xFFE2E8F0) to Color(0xFF475569)
+        statusSesi == "Menunggu" -> Color(0xFFFEF3C7) to Color(0xFFB45309)
+        statusSesi == "Terjadwal" -> Color(0xFFDBEAFE) to Color(0xFF1D4ED8)
+        statusSesi == "Selesai" -> Color(0xFFDCFCE7) to Color(0xFF15803D)
+        statusSesi == "Ditolak" -> Color(0xFFFEE2E2) to Color(0xFFB91C1C)
+        statusSesi == "Dibatalkan" -> Color(0xFFF1F5F9) to Color(0xFF64748B)
         else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
     }
 
