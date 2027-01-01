@@ -97,6 +97,11 @@ class ProfilTentorViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
 
+    // Mereset seluruh state profil di memori saat Logout agar tidak terbawa ke akun berikutnya
+    fun resetState() {
+        _uiState.value = ProfilTentorUiState()
+    }
+
     class Factory(private val repository: ProfilTentorRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

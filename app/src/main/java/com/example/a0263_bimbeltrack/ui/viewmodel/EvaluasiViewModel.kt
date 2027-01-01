@@ -109,6 +109,11 @@ class EvaluasiViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null, formSaved = false) }
     }
 
+    // Mereset seluruh state evaluasi di memori saat Logout agar tidak terbawa ke akun berikutnya
+    fun resetState() {
+        _uiState.value = EvaluasiUiState()
+    }
+
     class Factory(private val repository: EvaluasiRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

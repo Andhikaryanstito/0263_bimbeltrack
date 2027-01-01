@@ -118,6 +118,11 @@ class LaporanViewModel(
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
 
+    // Mereset ringkasan & berkas PDF tersimpan di memori saat Logout agar bersih untuk akun berikutnya
+    fun resetState() {
+        _uiState.value = LaporanUiState()
+    }
+
     class Factory(private val repository: LaporanRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

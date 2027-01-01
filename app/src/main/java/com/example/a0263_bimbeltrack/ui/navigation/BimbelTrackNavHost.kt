@@ -67,6 +67,15 @@ fun BimbelTrackNavHost(
         }
     }
 
+    // Membersihkan seluruh state ViewModel di memori saat pengguna keluar (Logout) agar pindah akun 100% bersih
+    fun resetAllFeatureStates() {
+        profilTentorViewModel.resetState()
+        programViewModel.resetState()
+        jadwalViewModel.resetState()
+        evaluasiViewModel.resetState()
+        laporanViewModel.resetState()
+    }
+
     // Helper navigasi Bottom Navigation agar tidak menumpuk duplikat layar di back stack
     fun navigateMainTab(isTentor: Boolean, currentTab: MainNavTab, targetTab: MainNavTab) {
         if (targetTab == currentTab) return
@@ -201,6 +210,7 @@ fun BimbelTrackNavHost(
                     },
                     onLogoutClick = {
                         authViewModel.logout {
+                            resetAllFeatureStates()
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(0) { inclusive = true }
                             }
@@ -410,6 +420,7 @@ fun BimbelTrackNavHost(
                     },
                     onLogoutClick = {
                         authViewModel.logout {
+                            resetAllFeatureStates()
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(0) { inclusive = true }
                             }

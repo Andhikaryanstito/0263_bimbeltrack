@@ -229,6 +229,11 @@ class JadwalViewModel(
         }
     }
 
+    // Mereset seluruh state jadwal di memori saat Logout agar tidak terbawa ke akun berikutnya
+    fun resetState() {
+        _uiState.value = JadwalUiState()
+    }
+
     class Factory(private val repository: JadwalRepositoryContract) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

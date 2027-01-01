@@ -270,8 +270,9 @@ fun DaftarJadwalTentorScreen(
                 ) {
                     items(displayedList, key = { it.id }) { jadwal ->
                         val canConfirm = jadwal.statusSesi == "Menunggu" && !jadwal.isExpired
-                        val canCancel = jadwal.statusSesi == "Terjadwal" && !jadwal.hasEnded
+                        val canCancel = jadwal.statusSesi == "Terjadwal" && !jadwal.hasStarted
                         val canEvaluate = jadwal.statusSesi == "Terjadwal" && jadwal.hasEnded
+                        val isTerjadwalWaitingEnd = jadwal.statusSesi == "Terjadwal" && !jadwal.hasEnded
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -397,7 +398,7 @@ fun DaftarJadwalTentorScreen(
                                     }
                                 }
 
-                                if (canEvaluate || canCancel) {
+                                if (canEvaluate || isTerjadwalWaitingEnd) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -415,7 +416,11 @@ fun DaftarJadwalTentorScreen(
                                             }
                                         } else {
                                             Text(
-                                                text = "Evaluasi terbuka setelah jam selesai",
+                                                text = if (jadwal.hasStarted) {
+                                                    "Sesi berlangsung • evaluasi setelah selesai"
+                                                } else {
+                                                    "Evaluasi terbuka setelah jam selesai"
+                                                },
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = SlateMuted,
                                                 maxLines = 1,

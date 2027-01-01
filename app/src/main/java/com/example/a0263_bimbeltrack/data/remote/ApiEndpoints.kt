@@ -17,6 +17,7 @@ object ApiEndpoints {
     // Profil Tentor & Katalog Program (CRUDS)
     const val PROFIL_TENTOR = "tentor/profil"
     const val PROGRAMS = "programs"
+    const val PROGRAMS_ME = "programs/me"
 
     // Jadwal Sesi (Pemesanan, Reschedule, Pembatalan, Konfirmasi, Slot Terisi)
     const val JADWAL_SESI = "jadwal"

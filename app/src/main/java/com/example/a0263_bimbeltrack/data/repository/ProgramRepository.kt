@@ -17,10 +17,15 @@ class ProgramRepository(
 
     override suspend fun getPrograms(query: String?, mine: Boolean?): Result<List<ProgramBimbel>> {
         return try {
-            val response = apiService.getPrograms(
-                query = query?.trim()?.takeIf { it.isNotEmpty() },
-                mine = mine
-            )
+            val cleanQuery = query?.trim()?.takeIf { it.isNotEmpty() }
+            val response = if (mine == true && cleanQuery == null) {
+                apiService.getMyPrograms()
+            } else {
+                apiService.getPrograms(
+                    query = cleanQuery,
+                    mine = mine
+                )
+            }
             if (response.isSuccessful) {
                 Result.success(response.body()?.data ?: emptyList())
             } else {

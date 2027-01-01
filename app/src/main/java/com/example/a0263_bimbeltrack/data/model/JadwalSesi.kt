@@ -45,6 +45,8 @@ data class JadwalSesi(
     val emailSiswa: String? = null,
     @SerialName("is_expired")
     val isExpired: Boolean = false,
+    @SerialName("has_started")
+    val hasStarted: Boolean = false,
     @SerialName("has_ended")
     val hasEnded: Boolean = false
 )

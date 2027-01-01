@@ -64,6 +64,10 @@ interface ApiService {
         @Query("mine") mine: Boolean? = null
     ): Response<ApiResponse<List<ProgramBimbel>>>
 
+    // Daftar program milik Tentor yang sedang login (selaras SRS Activity Diagram B.2.7)
+    @GET(ApiEndpoints.PROGRAMS_ME)
+    suspend fun getMyPrograms(): Response<ApiResponse<List<ProgramBimbel>>>
+
     @GET("${ApiEndpoints.PROGRAMS}/{id}")
     suspend fun getProgramById(@Path("id") id: Int): Response<ApiResponse<ProgramBimbel>>
 

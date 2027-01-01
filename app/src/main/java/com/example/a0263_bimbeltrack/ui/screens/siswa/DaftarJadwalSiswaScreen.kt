@@ -234,7 +234,7 @@ fun DaftarJadwalSiswaScreen(
                 ) {
                     items(displayedList, key = { it.id }) { jadwal ->
                         val canModify = (jadwal.statusSesi == "Menunggu" && !jadwal.isExpired) ||
-                            (jadwal.statusSesi == "Terjadwal" && !jadwal.hasEnded)
+                            (jadwal.statusSesi == "Terjadwal" && !jadwal.hasStarted)
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
